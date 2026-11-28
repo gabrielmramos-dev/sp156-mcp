@@ -36,4 +36,19 @@ public sealed class DadosDoBancoTests : IDisposable
             () => Assert.Same(medidas, dados.Medidas),
             () => Assert.Same(catalogo, dados.Catalogo));
     }
+
+    [Fact]
+    public void Linhas_sem_valor_sao_lidas_uma_vez_e_guardadas()
+    {
+        using (var xlsx = AbrirFixture())
+            GravadorSqlite.Gravar(LeitorSolicitacoes.Ler(xlsx), Db);
+        var dados = new DadosDoBanco(new ConfiguracaoDoServidor(Db));
+
+        var semValor = dados.LinhasSemValor;
+        File.Delete(Db); // Se lesse de novo, falharia.
+
+        Assert.Multiple(
+            () => Assert.Equal(new LinhasSemValor(11, 11, 1), semValor),
+            () => Assert.Same(semValor, dados.LinhasSemValor));
+    }
 }

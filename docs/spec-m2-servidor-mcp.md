@@ -1,6 +1,6 @@
 # Spec M2: Servidor MCP do SP156
 
-> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada) e M2-3 (`descrever_dataset`) implementadas; decisões 15 a 18 tomadas na M2-3. O que a implementação confirmou está na §4 e na §15.**
+> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`) e M2-4 (`contar_pedidos`) implementadas; decisões 15 a 18 tomadas na M2-3 e 19 a 23 na M2-4. O que a implementação confirmou está na §4 e na §15.**
 
 Convenções deste documento:
 
@@ -52,6 +52,11 @@ Expor, por MCP sobre stdio, consultas **agregadas** (contagens e estatísticas) 
 | 16 | O catálogo e as medidas de `limitacoes` (inclusive as duplicatas) são calculados uma vez por processo e guardados em memória (decisão em aberto 4) | §5, §6.4 |
 | 17 | Ordenação de `por_status` (pedidos decrescente, empate por `valor` crescente) e de `por_mes` (cronológica), como proposto na §7 | §7 |
 | 18 | Percentual de duplicatas com 2 casas, arredondado para longe de zero, como a média (decisão 12) | §6.4 |
+| 19 | Parâmetro fora do esquema da ferramenta é recusado com `McpException` que cita o nome e os parâmetros válidos (decisão em aberto 0). Sem `filtros_aplicados` | §10, §15 |
+| 20 | `total_de_grupos`: grupos com 5 ou mais pedidos, antes do `limite`; "outros (agrupados)" não conta para o `limite` (decisão em aberto 2) | §8 |
+| 21 | Avisos de coluna com nulo usam os números do banco inteiro, não do recorte filtrado; redação da §8 (decisão em aberto 8) | §8 |
+| 22 | Sem `agrupar_por`, `agrupar_por`, `grupos`, `total_de_grupos` e `sem_valor` saem como `null` (presentes no JSON) | §8 |
+| 23 | `sem_valor` é `0` quando a coluna de agrupamento não admite nulo (inclusive `mes`). Todos os parâmetros das ferramentas são opcionais e anuláveis | §8, §15 |
 
 ## 4. O que a documentação do SDK confirma
 
@@ -69,6 +74,8 @@ Fontes consultadas em 2026-11-12 (documentação v2 do SDK C#):
 | Saída estruturada | `UseStructuredContent = true` no atributo (ou em `McpServerToolCreateOptions`) publica um esquema de saída e serializa o retorno em `StructuredContent`. Um valor que não é objeto não é embrulhado em `result` | **Confirmado em sonda:** `[JsonPropertyName]` é respeitado na saída e no esquema (`total_linhas`); propriedade sem o atributo sai em `camelCase` (`semAtributo`), então **toda** propriedade precisa do atributo. `UseStructuredContent = true` **também envia um bloco de texto** com o mesmo JSON. No cliente, `CallToolResult.StructuredContent` é um `JsonElement?`. Um `int?` vira `["integer","null"]`, e todas as propriedades entram em `required`, inclusive as anuláveis |
 | Erros | Exceção lançada pela ferramenta vira `CallToolResult` com `IsError = true`. Se for `McpException` (exceto `McpProtocolException`), a mensagem entra no texto do erro; qualquer outra exceção vira uma mensagem genérica. `McpProtocolException` vira erro JSON-RPC (ex.: `-32602 InvalidParams`). `OperationCanceledException` é relançada se o token foi cancelado | **Confirmado em sonda e no código:** `McpException` tem os construtores `()`, `(string message)` e `(string message, Exception innerException)`; `McpProtocolException` deriva dela. O texto do erro é `An error occurred invoking '<nome>': <mensagem>` (um prefixo em inglês e a nossa mensagem em português depois); para qualquer outra exceção, só `An error occurred invoking '<nome>'.` (a mensagem da exceção **não** vaza). Ferramenta inexistente lança `McpProtocolException` no cliente (`Unknown tool: '<nome>'`, erro JSON-RPC) |
 | Transporte em memória | `StreamServerTransport` sobre `Pipe`, `McpServer.Create(transport, new McpServerOptions { ToolCollection = [McpServerTool.Create(...)] })`, `server.RunAsync()`, e no cliente `McpClient.CreateAsync(new StreamClientTransport(...))`, `ListToolsAsync`, `CallToolAsync` | **Confirmado na M2-1:** o caminho para as nossas classes é um `Host` com injeção de dependência, `AddMcpServer().WithStreamServerTransport(Stream entrada, Stream saida)` e `.WithTools<T>()`, ligado a `McpClient.CreateAsync(new StreamClientTransport(...))` (`StreamClientTransport` está em `ModelContextProtocol.Protocol`). `McpServer.Create(ITransport, McpServerOptions, ILoggerFactory, IServiceProvider)` também existe, mas não foi necessário |
+| Filtro de chamada | (não consta nas páginas) | **Confirmado na M2-4:** `WithRequestFilters(f => f.AddCallToolFilter(...))` existe; no filtro, `RequestContext.MatchedPrimitive` é o `McpServerTool` casado e `ProtocolTool.InputSchema` traz as `properties`. Uma `McpException` lançada no filtro vira `IsError` com o mesmo prefixo `An error occurred invoking '<nome>': ` |
+| Nulos na saída estruturada | (não consta nas páginas) | **Confirmado na M2-4:** o SDK **omite** do `StructuredContent` as propriedades com valor `null`, embora o esquema de saída as marque como obrigatórias. `[JsonIgnore(Condition = JsonIgnoreCondition.Never)]` as mantém |
 | Sem ferramentas | (não consta nas páginas) | **Corrige esta spec:** sem nenhuma ferramenta registrada, `ServerCapabilities.Tools` é `null` e `ListToolsAsync` lança `McpProtocolException` com `Method 'tools/list' is not available.`. A versão anterior da spec dizia que o servidor "lista zero ferramentas"; isso é falso. O teste do M2-1 afirma o comportamento real |
 | Cliente stdio | `StdioClientTransport(new StdioClientTransportOptions { Command, Arguments, WorkingDirectory, EnvironmentVariables, InheritEnvironmentVariables (padrão `true`), ShutdownTimeout (padrão 5 s), StandardErrorLines, Name })` e `McpClient.CreateAsync(transport)` | Ainda não usado (M2-6) |
 | Enquadramento no stdio | (vem da especificação do protocolo, não destas páginas) | **Observado numa sonda:** uma mensagem JSON por linha no stdout, todas com `"jsonrpc": "2.0"`. Um `initialize` com `protocolVersion` `2025-11-25` foi aceito, seguido de `notifications/initialized`, `tools/list` e `tools/call`, e o servidor respondeu 3 linhas (ids 1, 2 e 3). A M2-6 faz isso em teste |
@@ -219,12 +226,17 @@ Textos específicos de cada ferramenta estão em §8 e §9.
 ```
 
 - `total` é **exato**: conta todas as linhas que passam nos filtros, mesmo as que ficam fora dos grupos devolvidos por causa do `limite` ou da supressão.
-- Sem `agrupar_por`, não há `grupos`, `total_de_grupos` nem `sem_valor`, e o `limite` é ignorado (ainda assim validado). **Proposta (a confirmar).**
+- Sem `agrupar_por`, `agrupar_por`, `grupos`, `total_de_grupos` e `sem_valor` saem como `null`, e o `limite` é ignorado, mas ainda assim validado (decisão 22).
 - **Supressão (decisão 13).** Calculados os grupos, os que têm **menos de 5 pedidos** são somados em **uma** linha `{ "valor": "outros (agrupados)", "pedidos": N }`, que vem por último e não conta para o `limite`. Os totais se preservam: o total de todos os grupos (listados ou omitidos pelo `limite`), mais "outros (agrupados)", mais `sem_valor`, é igual a `total`. Medido no `.db` do arquivo real **sem filtros**, a linha "outros (agrupados)" valeria: `servico` 332 (144 grupos), `orgao` 179 (87 grupos), `assunto` 57 (22), `prefeitura_operacional` 3 (2), `tema` 2 (1); `status`, `distrito` e `meio_comunicacao` não têm grupo pequeno.
-- Ordem dos grupos: por `pedidos` decrescente e `valor` crescente; para `mes`, cronológica. O `limite` corta depois de ordenar e depois da supressão. **Proposta (a confirmar).**
-- `total_de_grupos` (decisão 11): número de grupos com 5 ou mais pedidos, antes do `limite`. **Proposta (a confirmar)** esta definição exata.
+- Ordem dos grupos: por `pedidos` decrescente e `valor` crescente; para `mes`, cronológica. O `limite` corta depois de ordenar e depois da supressão (confirmado na M2-4, com teste e mutação).
+- `total_de_grupos` (decisões 11 e 20): número de grupos com 5 ou mais pedidos, antes do `limite`.
 - `sem_valor` (decisão 11): linhas filtradas sem valor na coluna de agrupamento, só para as colunas que admitem nulo (`prefeitura_operacional`, `distrito`, `meio_comunicacao`); é uma contagem exata e não é um grupo.
-- **Aviso específico (proposta):** quando `distrito` é filtro ou agrupamento, `limitacoes` ganha: "O distrito está ausente em {N} linhas ({P}% do total); essas linhas não entram em nenhum distrito." Aviso análogo para `prefeitura_operacional` e `meio_comunicacao`.
+- **Avisos de coluna (decisão 21):** quando `prefeitura_operacional`, `distrito` ou `meio_comunicacao` é filtro ou agrupamento, `limitacoes` ganha, depois dos 4 textos comuns e nessa ordem, sem repetir:
+  - "A prefeitura operacional está ausente em {N} linhas ({P}% do total); essas linhas não entram em nenhuma prefeitura operacional."
+  - "O distrito está ausente em {N} linhas ({P}% do total); essas linhas não entram em nenhum distrito."
+  - "O meio de comunicação está ausente em {N} linhas ({P}% do total); essas linhas não entram em nenhum meio de comunicação."
+  
+  `N` e `P` vêm do banco inteiro (o recorte filtrado por distrito nunca tem distrito nulo); `P` segue a decisão 18. Na fixture: 11 (36,67%), 11 (36,67%) e 1 (3,33%). O plural fixo produz "1 linhas" quando `N` é 1, o que acontece com `meio_comunicacao` no arquivo real.
 
 **Erros** (`McpException`, §10): categoria desconhecida (ou com menos de 5 linhas) em um filtro; filtro vazio ou só com espaços; data malformada ou inexistente; `data_abertura_de` posterior a `data_abertura_ate`; `agrupar_por` desconhecido; `limite` fora de 1 a 100.
 
@@ -321,7 +333,7 @@ Fluxo de sempre: teste vermelho **por asserção**, implementação mínima, mut
 1. **Funcional:** `StdioClientTransport` inicia `dotnet <Sp156.Mcp.dll> --db <banco>`, lista as ferramentas e chama `descrever_dataset`. `StandardErrorLines` captura o stderr, que deve ter log (prova que o log vai para lá).
 2. **Pureza do stdout:** processo iniciado com `System.Diagnostics.Process`, com `stdin` e `stdout` redirecionados. O teste escreve as mensagens do protocolo no stdin, lê o stdout inteiro e afirma que **toda linha não vazia é uma mensagem JSON-RPC** (`"jsonrpc": "2.0"`) e que não há mais nada. O SDK sozinho não prova isso, porque o cliente pode ignorar lixo. O formato das mensagens foi observado numa sonda (§4: uma mensagem JSON por linha; `initialize` com `protocolVersion` `2025-11-25`); o teste da M2-6 o reproduz. A M2-1 já tem um teste de processo real mais simples: sem nenhuma requisição, o stdout fica vazio, o log vai para o stderr e o servidor sai com `0` ao fechar o stdin.
 
-**(c) Opt-in com o arquivo real** (`FactArquivoReal`, ignorados sem `SP156_XLSX`): o `.db` é gerado a partir do XLSX apontado pela variável (como já fazem os testes do Marco 1) e as ferramentas são comparadas com os valores de referência da §13. **Proposta (a confirmar):** uma só geração do `.db` por execução de testes (fixture de coleção do xUnit), porque a geração leva 10 a 17 s.
+**(c) Opt-in com o arquivo real** (`FactArquivoReal`, ignorados sem `SP156_XLSX`): o `.db` é gerado a partir do XLSX apontado pela variável (como já fazem os testes do Marco 1) e as ferramentas são comparadas com os valores de referência da §13. Uma só geração do `.db` por execução de testes (fixture de coleção do xUnit `BancoDoArquivoReal`, desde a M2-4), porque a geração leva 10 a 17 s. A fixture é preguiçosa: o xUnit a cria mesmo quando todos os testes da coleção são ignorados.
 
 **Camada pura (sem MCP):** catálogo, validação de entrada, supressão, montagem das consultas, o percentil nearest-rank e o arredondamento da média são testados direto, com `.db` da fixture e listas sintéticas.
 
@@ -402,20 +414,20 @@ Aplicado na M2-3 sem decisão explícita do autor: carga do catálogo na primeir
 **Ainda a verificar no código (SDK 2.4.0)**
 
 1. Pureza do stdout numa conversa de protocolo completa, inclusive quando o SQLite nativo ou uma exceção não tratada escrevem algo (M2-6).
-2. Se é possível rejeitar parâmetros desconhecidos (o SDK os ignora; ver a primeira decisão em aberto abaixo): filtro de requisição, validação do `JsonElement` ou outra forma. Não investigado na M2-2; fica para a M2-4, a primeira ferramenta com filtros.
+2. ~~Se é possível rejeitar parâmetros desconhecidos~~: sim, com um filtro de chamada de ferramenta (M2-4, §4). Implementado como `ValidarArgumentos()`, ligado no `Programa` e fora de `ServidorMcp.Registrar`, para os testes que medem o SDK cru continuarem valendo. O teste com processo real da M2-6 deve confirmar que o `Programa` o usa.
 3. ~~O texto exato de erro para parâmetros obrigatórios ausentes e para tipos errados~~: medido na M2-2 (acima).
 
 **Decisões em aberto (para o autor)**
 
-0. **Parâmetro desconhecido é ignorado em silêncio** (medido na sonda). Se o modelo escrever o nome de um filtro errado (por exemplo `orgão` em vez de `orgao`), a chamada roda **sem o filtro** e devolve a contagem do conjunto inteiro, o que parece uma resposta correta. Como mitigar: rejeitar parâmetros desconhecidos com `McpException` (se o SDK permitir, ver a verificação 2) e/ou devolver `filtros_aplicados` em toda resposta para o modelo conferir o que valeu.
+0. ~~**Parâmetro desconhecido é ignorado em silêncio**~~ Resolvido: recusado (decisão 19). Texto original: (medido na sonda). Se o modelo escrever o nome de um filtro errado (por exemplo `orgão` em vez de `orgao`), a chamada roda **sem o filtro** e devolve a contagem do conjunto inteiro, o que parece uma resposta correta. Como mitigar: rejeitar parâmetros desconhecidos com `McpException` (se o SDK permitir, ver a verificação 2) e/ou devolver `filtros_aplicados` em toda resposta para o modelo conferir o que valeu.
 1. **47,65% contra 56,47%.** O `.db` tem 56,47% de linhas duplicadas nas 10 colunas guardadas, e o README, o `DATA.md` e o ADR 0003 dizem 47,65%. Como o 47,65% foi calculado (quais colunas)? Esses três documentos precisam de revisão; esta spec usa o valor calculado do banco.
-2. `total_de_grupos`: confirmar a definição (grupos com 5 ou mais pedidos, antes do `limite`) e que a linha "outros (agrupados)" não conta para o `limite`.
+2. ~~`total_de_grupos`~~ Resolvido (decisão 20): confirmar a definição (grupos com 5 ou mais pedidos, antes do `limite`) e que a linha "outros (agrupados)" não conta para o `limite`.
 3. ~~`valores_no_catalogo` em `descrever_dataset`: entra?~~ Sim (decisão 15).
 4. ~~Guardar em memória o cálculo das duplicatas (2,2 s) na primeira vez em que for preciso?~~ Sim (decisão 16).
 5. Valores mais próximos: métrica (distância de edição sobre a Chave) e limite de 5.
 6. Validar o esquema do `.db` na partida e falhar com código `1`?
 7. `tempo_ate_finalizar` sem supressão (§9, §11): aceitar o limite conhecido ou suprimir quando `n` for pequeno?
-8. Textos de aviso específicos de `contar_pedidos` (distrito, prefeitura, meio) e de `limitacoes`: revisar a redação.
+8. ~~Textos de aviso específicos de `contar_pedidos`~~ Resolvido (decisão 21). A redação dos textos comuns de `limitacoes` segue a §6.4.
 
 ## 16. Referências
 

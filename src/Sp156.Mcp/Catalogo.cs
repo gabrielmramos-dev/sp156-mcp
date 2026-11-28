@@ -91,7 +91,8 @@ public sealed class Catalogo
     private const int MaximoDeSugestoes = 5;
     private const int MaximoDeCaracteresDaEntrada = 100;
 
-    private static string Cortar(string valor)
+    /// <summary>Corta um texto informado pelo cliente para caber numa mensagem de erro.</summary>
+    internal static string Cortar(string valor)
     {
         if (valor.Length <= MaximoDeCaracteresDaEntrada) return valor;
         // Não corta um par substituto ao meio.

@@ -23,6 +23,12 @@ A versão 0.1.0 existe como tag local; nada foi publicado.
   - `DadosDoBanco`: catálogo e medidas lidos uma vez por processo, na primeira chamada que precisar deles (não na partida). O servidor sobe e lista as ferramentas sem abrir o banco.
   - `FerramentasDoDataset`: `descrever_dataset` com saída estruturada (`snake_case`), uma conexão somente leitura por chamada, registrada em `ServidorMcp.Registrar`. O teste "sem ferramentas" da M2-1 deu lugar a "anuncia `tools` e lista `descrever_dataset`".
   - Opt-in no arquivo real: todos os valores da §13 da spec M2 para `descrever_dataset` (742904 linhas, 56,47% de duplicatas, última finalização 2026-08-05).
+- `Sp156.Mcp` (M2-4, ferramenta `contar_pedidos`):
+  - `ValidarArgumentos()`: filtro de chamada de ferramenta do SDK que recusa parâmetros fora do esquema com `McpException` (`Parâmetro desconhecido: 'orgão'. Parâmetros válidos: ...`). O SDK 2.4.0 os ignorava em silêncio, e um filtro com o nome errado rodava a contagem sem ele. Ligado no `Programa`; fora de `ServidorMcp.Registrar` para os testes do SDK cru continuarem valendo.
+  - `ContagemDePedidos`: total exato com os filtros, grupos ordenados (pedidos decrescente e valor; `mes` cronológico), supressão antes do `limite`, `outros (agrupados)` por último e fora do `limite`, `total_de_grupos` (grupos com 5 ou mais pedidos, antes do `limite`) e `sem_valor`.
+  - Avisos em `limitacoes` para `prefeitura_operacional`, `distrito` e `meio_comunicacao` quando usados como filtro ou agrupamento, com os nulos do banco inteiro (guardados em `DadosDoBanco`).
+  - `FerramentaContarPedidos`: 12 parâmetros, todos opcionais e anuláveis, com descrição; `limite` validado mesmo sem agrupamento. Sem agrupamento, `agrupar_por`, `grupos`, `total_de_grupos` e `sem_valor` saem como `null` (o SDK omitiria nulos, mas o esquema de saída os marca como obrigatórios).
+  - Testes opt-in do Marco 2 compartilham um `.db` real por execução (fixture de coleção do xUnit, preguiçosa). Opt-in: `Lixo e limpeza` 79632 (26697, 27920 e 25015 por mês) e `outros (agrupados)` sem filtros de `servico` 332, `orgao` 179, `assunto` 57, `prefeitura_operacional` 3 e `tema` 2.
 
 ## [0.1.0] - 2026-11-12
 

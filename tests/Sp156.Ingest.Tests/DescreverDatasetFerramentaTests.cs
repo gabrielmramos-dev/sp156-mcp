@@ -83,7 +83,7 @@ public sealed class DescreverDatasetFerramentaTests : IAsyncLifetime
     {
         var json = await Chamar();
         var porStatus = json.GetProperty("por_status").EnumerateArray()
-            .Select(g => (g.GetProperty("valor").GetString(), Long(g, "pedidos"))).ToArray();
+            .Select(g => (g.GetProperty("valor").GetString()!, Long(g, "pedidos"))).ToArray();
 
         Assert.Multiple(
             () => Assert.Equal(30, Long(json, "total_linhas")),

@@ -22,7 +22,7 @@ public static class Programa
 
         var builder = Host.CreateApplicationBuilder(args);
         ServidorMcp.ConfigurarLogs(builder.Logging);
-        ServidorMcp.Registrar(builder.Services, configuracao).WithStdioServerTransport();
+        ServidorMcp.Registrar(builder.Services, configuracao).ValidarArgumentos().WithStdioServerTransport();
 
         await builder.Build().RunAsync(parar);
         return 0;

@@ -9,6 +9,7 @@ public sealed class DadosDoBanco
 {
     private readonly Lazy<Catalogo> _catalogo;
     private readonly Lazy<MedidasDoBanco> _medidas;
+    private readonly Lazy<LinhasSemValor> _semValor;
 
     public DadosDoBanco(ConfiguracaoDoServidor configuracao)
     {
@@ -25,9 +26,16 @@ public sealed class DadosDoBanco
             using var conexao = BancoSomenteLeitura.Abrir(configuracao.CaminhoDoBanco);
             return Limitacoes.Medir(conexao);
         });
+        _semValor = new(() =>
+        {
+            using var conexao = BancoSomenteLeitura.Abrir(configuracao.CaminhoDoBanco);
+            return Limitacoes.MedirSemValor(conexao);
+        });
     }
 
     public Catalogo Catalogo => _catalogo.Value;
 
     public MedidasDoBanco Medidas => _medidas.Value;
+
+    public LinhasSemValor LinhasSemValor => _semValor.Value;
 }

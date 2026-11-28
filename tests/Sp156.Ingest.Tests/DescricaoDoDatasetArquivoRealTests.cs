@@ -4,25 +4,17 @@ namespace Sp156.Ingest.Tests;
 
 /// <summary>
 /// <c>descrever_dataset</c> contra o arquivo real (opt-in, SP156_XLSX). Valores de referência da spec M2, §13,
-/// calculados com pandas e conferidos por SQL. Um teste só, para o .db (10 a 17 s) ser gerado uma vez.
+/// calculados com pandas e conferidos por SQL. O .db vem de <see cref="BancoDoArquivoReal"/>.
 /// </summary>
-public sealed class DescricaoDoDatasetArquivoRealTests : IDisposable
+[Collection(ColecaoDoArquivoReal.Nome)]
+public sealed class DescricaoDoDatasetArquivoRealTests(BancoDoArquivoReal banco)
 {
-    private readonly string _pasta = Directory.CreateTempSubdirectory("sp156-descricao-real-").FullName;
-
-    public void Dispose() => Directory.Delete(_pasta, recursive: true);
-
     private static Grupo G(string valor, long pedidos) => new(valor, pedidos);
 
     [FactArquivoReal]
     public void No_arquivo_real_bate_com_os_valores_de_referencia()
     {
-        var db = Path.Combine(_pasta, "pedidos.db");
-        using (var xlsx = File.OpenRead(FactArquivoRealAttribute.Caminho!))
-            GravadorSqlite.Gravar(LeitorSolicitacoes.Ler(xlsx), db);
-
-        var configuracao = new ConfiguracaoDoServidor(db);
-        var d = new FerramentasDoDataset(configuracao, new DadosDoBanco(configuracao)).DescreverDataset();
+        var d = new FerramentasDoDataset(banco.Configuracao, banco.Dados).DescreverDataset();
 
         Assert.Multiple(
             () => Assert.Equal(742904, d.TotalLinhas),

@@ -66,7 +66,6 @@ public static class Limitacoes
     {
         ArgumentNullException.ThrowIfNull(medidas);
 
-        var percentual = Math.Round(100m * medidas.LinhasDuplicadas / medidas.TotalLinhas, 2, MidpointRounding.AwayFromZero);
         var invariante = CultureInfo.InvariantCulture;
 
         return
@@ -74,10 +73,69 @@ public static class Limitacoes
             TextoCobertura,
             string.Format(invariante, TextoPeriodo, Texto(medidas.DataAberturaMinima), Texto(medidas.DataAberturaMaxima)),
             string.Format(invariante, TextoDuplicatas,
-                percentual.ToString("0.00", invariante).Replace('.', ','), medidas.LinhasDuplicadas, medidas.TotalLinhas),
+                Percentual(medidas.LinhasDuplicadas, medidas.TotalLinhas), medidas.LinhasDuplicadas, medidas.TotalLinhas),
             string.Format(invariante, TextoStatus, Texto(medidas.DataFinalizacaoMaxima)),
         ];
     }
+
+    /// <summary>Aviso de <c>contar_pedidos</c> quando a coluna é filtro ou agrupamento. {0}: linhas sem valor; {1}: percentual.</summary>
+    public const string TextoSemPrefeitura =
+        "A prefeitura operacional está ausente em {0} linhas ({1}% do total); essas linhas não entram em nenhuma prefeitura operacional.";
+
+    /// <inheritdoc cref="TextoSemPrefeitura"/>
+    public const string TextoSemDistrito =
+        "O distrito está ausente em {0} linhas ({1}% do total); essas linhas não entram em nenhum distrito.";
+
+    /// <inheritdoc cref="TextoSemPrefeitura"/>
+    public const string TextoSemMeio =
+        "O meio de comunicação está ausente em {0} linhas ({1}% do total); essas linhas não entram em nenhum meio de comunicação.";
+
+    /// <summary>Linhas sem valor no banco inteiro, sem filtros, nas 3 colunas que admitem nulo.</summary>
+    public static LinhasSemValor MedirSemValor(SqliteConnection conexao)
+    {
+        ArgumentNullException.ThrowIfNull(conexao);
+
+        using var comando = conexao.CreateCommand();
+        comando.CommandText = """
+            SELECT count(*) - count(prefeitura_operacional), count(*) - count(distrito), count(*) - count(meio_comunicacao)
+            FROM pedidos
+            """;
+        using var leitor = comando.ExecuteReader();
+        leitor.Read();
+        return new LinhasSemValor(leitor.GetInt64(0), leitor.GetInt64(1), leitor.GetInt64(2));
+    }
+
+    /// <summary>
+    /// Os 4 textos comuns e, para cada coluna com nulo usada como filtro ou agrupamento, um aviso com os números
+    /// do banco inteiro (decisão em aberto 8): o recorte filtrado por distrito nunca tem distrito nulo.
+    /// Avisos na ordem prefeitura, distrito, meio, sem repetir.
+    /// </summary>
+    public static IReadOnlyList<string> ParaContagem(MedidasDoBanco medidas, LinhasSemValor semValor, IEnumerable<string> colunasUsadas)
+    {
+        ArgumentNullException.ThrowIfNull(medidas);
+        ArgumentNullException.ThrowIfNull(semValor);
+        ArgumentNullException.ThrowIfNull(colunasUsadas);
+
+        var usadas = colunasUsadas.ToHashSet(StringComparer.Ordinal);
+        var textos = new List<string>(Comuns(medidas));
+        foreach (var (coluna, texto, linhas) in new[]
+        {
+            ("prefeitura_operacional", TextoSemPrefeitura, semValor.PrefeituraOperacional),
+            ("distrito", TextoSemDistrito, semValor.Distrito),
+            ("meio_comunicacao", TextoSemMeio, semValor.MeioComunicacao),
+        })
+        {
+            if (usadas.Contains(coluna))
+                textos.Add(string.Format(CultureInfo.InvariantCulture, texto, linhas, Percentual(linhas, medidas.TotalLinhas)));
+        }
+
+        return textos;
+    }
+
+    /// <summary>Percentual com 2 casas, vírgula decimal e arredondamento para longe de zero (decisão 18).</summary>
+    private static string Percentual(long parte, long total) =>
+        Math.Round(100m * parte / total, 2, MidpointRounding.AwayFromZero)
+            .ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
 
     private static DateOnly Data(string texto) => DateOnly.ParseExact(texto, FormatoData, CultureInfo.InvariantCulture);
 
