@@ -35,6 +35,9 @@ A versão 0.1.0 existe como tag local; nada foi publicado.
   - `limitacoes`: os 4 textos comuns, o aviso de censura da spec e os avisos de coluna.
   - `FerramentaTempoAteFinalizar`: os 10 filtros, opcionais e anuláveis, com as descrições compartilhadas com `contar_pedidos` (`DescricoesDosFiltros`).
   - Opt-in no arquivo real: todos os valores da §13 (sem filtros: 714648 medidos, média 18,6, p50 1, p90 44, p99 336, máx. 576; `Lixo e limpeza`: 78434, p50 2, p90 5).
+- `Sp156.Mcp` (M2-6, testes com processo real stdio):
+  - Funcional (`ProcessoRealTests`): o cliente stdio do SDK inicia `dotnet Sp156.Mcp.dll --db <fixture>`, lista as 3 ferramentas, chama `descrever_dataset` e vê `orgão` recusado, o que prova que o `Programa` liga `ValidarArgumentos()`. O log do host chega pelo stderr.
+  - Pureza do stdout (`PurezaDoStdoutTests`): uma conversa JSON-RPC completa escrita no stdin, e o stdout lido cru; toda linha é um objeto JSON-RPC, há uma resposta por id e o processo sai com `0`. Um segundo cenário apaga o banco depois da partida: a exceção do SQLite vira o erro genérico do SDK e o stdout continua puro.
 
 ### Corrigido
 - README, `docs/DATA.md` e ADR 0003: o percentual de linhas duplicadas passa de 47,65% (origem não verificada) para **56,47% (419.529 de 742.904)**, medido no `.db` sobre as 10 colunas guardadas, o mesmo valor que o servidor devolve em `limitacoes`. O exemplo de 3.368 linhas iguais do ADR 0003 foi conferido no `.db`.

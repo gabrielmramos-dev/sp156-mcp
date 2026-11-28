@@ -1,6 +1,6 @@
 # Spec M2: Servidor MCP do SP156
 
-> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`), M2-4 (`contar_pedidos`) e M2-5 (`tempo_ate_finalizar`) implementadas; decisões 15 a 18 tomadas na M2-3, 19 a 23 na M2-4 e 24 a 26 na M2-5. O que a implementação confirmou está na §4 e na §15.**
+> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`), M2-4 (`contar_pedidos`) M2-5 (`tempo_ate_finalizar`) e M2-6 (testes com processo real) implementadas; decisões 15 a 18 tomadas na M2-3, 19 a 23 na M2-4 e 24 a 26 na M2-5. O que a implementação confirmou está na §4 e na §15.**
 
 Convenções deste documento:
 
@@ -80,8 +80,8 @@ Fontes consultadas em 2026-11-12 (documentação v2 do SDK C#):
 | Filtro de chamada | (não consta nas páginas) | **Confirmado na M2-4:** `WithRequestFilters(f => f.AddCallToolFilter(...))` existe; no filtro, `RequestContext.MatchedPrimitive` é o `McpServerTool` casado e `ProtocolTool.InputSchema` traz as `properties`. Uma `McpException` lançada no filtro vira `IsError` com o mesmo prefixo `An error occurred invoking '<nome>': ` |
 | Nulos na saída estruturada | (não consta nas páginas) | **Confirmado na M2-4:** o SDK **omite** do `StructuredContent` as propriedades com valor `null`, embora o esquema de saída as marque como obrigatórias. `[JsonIgnore(Condition = JsonIgnoreCondition.Never)]` as mantém |
 | Sem ferramentas | (não consta nas páginas) | **Corrige esta spec:** sem nenhuma ferramenta registrada, `ServerCapabilities.Tools` é `null` e `ListToolsAsync` lança `McpProtocolException` com `Method 'tools/list' is not available.`. A versão anterior da spec dizia que o servidor "lista zero ferramentas"; isso é falso. O teste do M2-1 afirma o comportamento real |
-| Cliente stdio | `StdioClientTransport(new StdioClientTransportOptions { Command, Arguments, WorkingDirectory, EnvironmentVariables, InheritEnvironmentVariables (padrão `true`), ShutdownTimeout (padrão 5 s), StandardErrorLines, Name })` e `McpClient.CreateAsync(transport)` | Ainda não usado (M2-6) |
-| Enquadramento no stdio | (vem da especificação do protocolo, não destas páginas) | **Observado numa sonda:** uma mensagem JSON por linha no stdout, todas com `"jsonrpc": "2.0"`. Um `initialize` com `protocolVersion` `2025-11-25` foi aceito, seguido de `notifications/initialized`, `tools/list` e `tools/call`, e o servidor respondeu 3 linhas (ids 1, 2 e 3). A M2-6 faz isso em teste |
+| Cliente stdio | `StdioClientTransport(new StdioClientTransportOptions { Command, Arguments, WorkingDirectory, EnvironmentVariables, InheritEnvironmentVariables (padrão `true`), ShutdownTimeout (padrão 5 s), StandardErrorLines, Name })` e `McpClient.CreateAsync(transport)` | **Usado na M2-6** (`ProcessoRealTests`): `Command = "dotnet"`, `Arguments = [dll, "--db", db]` e `StandardErrorLines` recebem o log do host (`Application started`). O processo real lista as 3 ferramentas e recusa parâmetro desconhecido, o que prova que o `Programa` liga `ValidarArgumentos()` |
+| Enquadramento no stdio | (vem da especificação do protocolo, não destas páginas) | **Observado numa sonda:** uma mensagem JSON por linha no stdout, todas com `"jsonrpc": "2.0"`. Um `initialize` com `protocolVersion` `2025-11-25` foi aceito, seguido de `notifications/initialized`, `tools/list` e `tools/call`, e o servidor respondeu 3 linhas (ids 1, 2 e 3). **Confirmado na M2-6** (`PurezaDoStdoutTests`): numa conversa com `initialize` (`2025-11-25`), `notifications/initialized`, `tools/list`, as 3 ferramentas, um erro de entrada e uma ferramenta inexistente, toda linha do stdout é um objeto JSON com `"jsonrpc": "2.0"`, há uma resposta por id, a ferramenta inexistente dá `error` JSON-RPC e o processo sai com `0` ao fechar o stdin |
 
 ## 5. Configuração e execução
 
@@ -416,7 +416,7 @@ Aplicado na M2-3 sem decisão explícita do autor: carga do catálogo na primeir
 
 **Ainda a verificar no código (SDK 2.4.0)**
 
-1. Pureza do stdout numa conversa de protocolo completa, inclusive quando o SQLite nativo ou uma exceção não tratada escrevem algo (M2-6).
+1. ~~Pureza do stdout numa conversa de protocolo completa~~ Confirmada na M2-6, inclusive com uma exceção inesperada dentro do SQLite (banco apagado depois da partida): o cliente recebe `An error occurred invoking 'descrever_dataset'.` e o stdout continua só com JSON-RPC. Mutações provaram que o teste morde: um `Console.WriteLine` numa ferramenta e o log do console no padrão (que escreve `info: ModelContextProtocol.Server.StdioServerTransport...` no stdout). Não foi testado um SQLite nativo que escreva no stdout por conta própria; o cenário de erro acima não produziu nada assim.
 2. ~~Se é possível rejeitar parâmetros desconhecidos~~: sim, com um filtro de chamada de ferramenta (M2-4, §4). Implementado como `ValidarArgumentos()`, ligado no `Programa` e fora de `ServidorMcp.Registrar`, para os testes que medem o SDK cru continuarem valendo. O teste com processo real da M2-6 deve confirmar que o `Programa` o usa.
 3. ~~O texto exato de erro para parâmetros obrigatórios ausentes e para tipos errados~~: medido na M2-2 (acima).
 
