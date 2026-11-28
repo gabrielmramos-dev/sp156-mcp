@@ -1,6 +1,6 @@
 # Spec M2: Servidor MCP do SP156
 
-> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`) e M2-4 (`contar_pedidos`) implementadas; decisões 15 a 18 tomadas na M2-3 e 19 a 23 na M2-4. O que a implementação confirmou está na §4 e na §15.**
+> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`), M2-4 (`contar_pedidos`) e M2-5 (`tempo_ate_finalizar`) implementadas; decisões 15 a 18 tomadas na M2-3, 19 a 23 na M2-4 e 24 a 26 na M2-5. O que a implementação confirmou está na §4 e na §15.**
 
 Convenções deste documento:
 
@@ -57,6 +57,9 @@ Expor, por MCP sobre stdio, consultas **agregadas** (contagens e estatísticas) 
 | 21 | Avisos de coluna com nulo usam os números do banco inteiro, não do recorte filtrado; redação da §8 (decisão em aberto 8) | §8 |
 | 22 | Sem `agrupar_por`, `agrupar_por`, `grupos`, `total_de_grupos` e `sem_valor` saem como `null` (presentes no JSON) | §8 |
 | 23 | `sem_valor` é `0` quando a coluna de agrupamento não admite nulo (inclusive `mes`). Todos os parâmetros das ferramentas são opcionais e anuláveis | §8, §15 |
+| 24 | `tempo_ate_finalizar` suprime média, percentis e máximo (viram `null`) quando há menos de 5 pedidos medidos; as contagens ficam exatas (decisão em aberto 7). A descrição da ferramenta avisa disso | §9, §11 |
+| 25 | `tempo_ate_finalizar` traz em `limitacoes` os 4 textos comuns, a censura e os avisos de coluna (prefeitura, distrito, meio), nessa ordem | §9 |
+| 26 | README, `DATA.md` e ADR 0003 citam só o percentual de duplicatas que o servidor usa: 56,47% (419.529 de 742.904), medido no `.db` (decisão em aberto 1) | §6.4 |
 
 ## 4. O que a documentação do SDK confirma
 
@@ -140,7 +143,7 @@ Lista de textos devolvida por **todas** as ferramentas. Decisão 14: os **textos
 3. **Sem deduplicação:** "A unidade é a linha registrada. Os dados não têm ID de protocolo e {percentual_duplicatas}% das linhas ({linhas_duplicadas} de {total_linhas}) são idênticas a outra linha em todas as colunas guardadas; as contagens são de linhas registradas, não de problemas ou de pessoas distintas." Valores: `linhas_duplicadas` é o total de linhas menos o número de combinações distintas das 10 colunas; o percentual tem duas casas e vírgula decimal.
 4. **Status:** "O status é um retrato de data desconhecida, não anterior a {data_finalizacao_maxima} (data da última finalização no arquivo); a data de extração não foi medida." Valor: maior `data_finalizacao`.
 
-**Medido no `.db` do arquivo real (2026-11-12):** período `2025-01-01` a `2025-03-31`; maior finalização `2026-08-05`; **419.529 linhas duplicadas de 742.904 (56,47%)**, com 323.375 combinações distintas das 10 colunas. Esse percentual **não é o 47,65%** que o README, o `DATA.md` e o ADR 0003 citam. A diferença provável é o conjunto de colunas (o `.db` não tem as 5 colunas de endereço, e linhas que só diferiam por elas viram duplicatas), mas **não verifiquei como o 47,65% foi calculado**; a spec usa o valor calculado do banco, e os documentos citados ficam para o autor revisar (§15).
+**Medido no `.db` do arquivo real (2026-11-12):** período `2025-01-01` a `2025-03-31`; maior finalização `2026-08-05`; **419.529 linhas duplicadas de 742.904 (56,47%)**, com 323.375 combinações distintas das 10 colunas. O README, o `DATA.md` e o ADR 0003 citavam 47,65%, de origem não verificada (provavelmente as 15 colunas do XLSX, com as de endereço); na M2-5 os três passaram a citar 56,47% (decisão 26). O exemplo do ADR 0003 (3.368 linhas iguais de "Triagem - Agendamento Atualização CadÚnico" em 2025-01-06) foi conferido no `.db`.
 
 **Custo e cache (decisão 16):** o cálculo das duplicatas levou 2,2 s no Python. Como o `.db` é somente leitura e não muda durante a vida do processo, o resultado é calculado na primeira vez que for preciso e guardado em memória; o período e as datas custam pouco (0,08 s).
 
@@ -242,7 +245,7 @@ Textos específicos de cada ferramenta estão em §8 e §9.
 
 ## 9. Ferramenta `tempo_ate_finalizar`
 
-**Descrição para o modelo (proposta):** "Estatísticas do tempo, em dias, entre a abertura e a finalização, só para pedidos com status Finalizada e data de finalização. Pedidos Cancelada, abertos ou em andamento não entram. Aceita os mesmos filtros de contar_pedidos."
+**Descrição para o modelo (decisão 24 acrescenta a última frase):** "Estatísticas do tempo, em dias, entre a abertura e a finalização, só para pedidos com status Finalizada e data de finalização. Pedidos Cancelada, abertos ou em andamento não entram. Aceita os mesmos filtros de contar_pedidos. Com menos de 5 pedidos medidos, média, percentis e máximo vêm nulos."
 
 **Parâmetros:** os dez filtros da §6.2. Não há `agrupar_por` nem `limite`.
 
@@ -282,7 +285,7 @@ Textos específicos de cada ferramenta estão em §8 e §9.
 
 **Aviso de censura (texto fixo):** "Censura: pedidos ainda abertos (Aberto ou Em Andamento) e pedidos Finalizada sem data de finalização não têm tempo medido e ficam fora da média e dos percentis; qualquer média de tempo até finalizar é viesada. Pedidos Cancelada não entram na conta."
 
-**Sem supressão aqui.** A decisão 13 cobre só saídas **agrupadas**. `tempo_ate_finalizar` devolve agregados, e com filtros muito restritivos o `n` pode ser pequeno (inclusive 1), caso em que as estatísticas revelam a duração dessa linha. É um limite conhecido (§11).
+**Supressão com `n` pequeno (decisão 24).** Com `n_com_data` menor que 5, `media_dias`, `p50_dias`, `p90_dias`, `p99_dias` e `max_dias` são `null`; as contagens continuam exatas. Os nulos ficam presentes no JSON (`JsonIgnoreCondition.Never`, ver §4). Na fixture, `distrito = "VILA SONIA"` tem 3 medidos e cai nessa regra.
 
 **Erros:** os mesmos de filtro de `contar_pedidos` (categoria desconhecida, filtro vazio, data malformada, intervalo invertido).
 
@@ -312,7 +315,7 @@ Mensagens previstas (proposta, texto a refinar):
 - O `.db` não tem endereço nem coordenadas (ADR 0002). O servidor só lê esse banco.
 - **Nenhuma ferramenta devolve linhas individuais:** só contagens, estatísticas e valores de categoria. Os testes conferem que nenhuma resposta contém uma lista de pedidos.
 - **Supressão (decisão 13).** Em saídas agrupadas, grupos com menos de 5 pedidos viram uma linha "outros (agrupados)". Valores categóricos com menos de 5 linhas ficam fora do catálogo e das listas de "categorias mais próximas" nos erros. Os totais são exatos.
-- **Isto NÃO é uma garantia formal de anonimato.** Limites conhecidos: (a) `total` e `sem_valor` são exatos, então filtros que isolam poucas linhas podem devolver contagens pequenas (inclusive 1); (b) diferenças entre consultas (por exemplo, o total com um filtro menos o total com o filtro mais restrito) podem revelar a contagem de um grupo pequeno; (c) `tempo_ate_finalizar` não tem supressão e, com `n` pequeno, revela a duração dessas poucas linhas; (d) a regra dos 5 não foi calibrada contra nenhum modelo de ataque. O que protege de fato é que as linhas **não têm endereço nem coordenadas**; a supressão reduz a exposição de grupos muito pequenos e de categorias raras, nada além disso.
+- **Isto NÃO é uma garantia formal de anonimato.** Limites conhecidos: (a) `total` e `sem_valor` são exatos, então filtros que isolam poucas linhas podem devolver contagens pequenas (inclusive 1); (b) diferenças entre consultas (por exemplo, o total com um filtro menos o total com o filtro mais restrito) podem revelar a contagem de um grupo pequeno; (c) `tempo_ate_finalizar` suprime as estatísticas com menos de 5 medidos (decisão 24), mas com 5 ou poucos mais elas ainda descrevem poucas linhas, e as contagens (`n_canceladas`, por exemplo) são exatas; (d) a regra dos 5 não foi calibrada contra nenhum modelo de ataque. O que protege de fato é que as linhas **não têm endereço nem coordenadas**; a supressão reduz a exposição de grupos muito pequenos e de categorias raras, nada além disso.
 - **Mensagens de erro sem conteúdo de célula.** Há **uma exceção deliberada**: o erro de categoria desconhecida lista os valores válidos mais próximos. Isso é permitido porque são **categorias do conjunto de dados** (órgão, serviço, assunto, distrito, prefeitura, tema, status e meio de comunicação), não dados pessoais, e vêm do catálogo carregado na partida (só valores com 5 ou mais linhas), nunca de uma linha específica. A distinção vale só para essas oito colunas; qualquer outro valor de célula continua proibido em mensagens.
 - **Premissa a verificar, e o que foi medido:** que os valores distintos dessas colunas são mesmo categorias. A verificação de 2026-11-12 é uma **heurística**, **não** uma revisão manual dos 1.600 valores, e o critério importa:
   - **Critério A** (7 ou mais dígitos **consecutivos**): 1 valor distinto, 2 linhas, em `servico`; 0 nas outras colunas.
@@ -362,7 +365,7 @@ Fluxo de sempre: teste vermelho **por asserção**, implementação mínima, mut
 | `tempo_ate_finalizar` sem filtros | `n_finalizada_sem_data` 491; `n_abertas_ou_em_andamento` 23817 (23504 + 313); `n_canceladas` 3948; `n_duracao_negativa` 0 |
 | `tempo_ate_finalizar`, `tema = "Lixo e limpeza"` | `n_com_data` 78434; p50 2; p90 5; `n_mesmo_dia` 19834 (a verificação por SQL achou ainda média 3,742, p99 30 e máx 555, que não vieram do pandas) |
 
-**Fixture v2** (30 linhas): `descrever_dataset` dá total 30; `por_status` é `Finalizada` 27 mais "outros (agrupados)" 3 (os outros três status têm 1 pedido cada); texto 3 de `limitacoes` com 3 duplicatas de 30 (10,00%). Para `tempo_ate_finalizar` sem filtros, `n_com_data` deve ser 26, `n_finalizada_sem_data` 1, `n_abertas_ou_em_andamento` 2 e `n_canceladas` 1. Estes números são **derivados** dos critérios da spec do Marco 1 (3 finalizações nulas: 2 de pedidos abertos ou em andamento e 1 de pedido Finalizada; status 27/1/1/1); confirmar ao implementar (M2-5).
+**Fixture v2** (30 linhas): `descrever_dataset` dá total 30; `por_status` é `Finalizada` 27 mais "outros (agrupados)" 3 (os outros três status têm 1 pedido cada); texto 3 de `limitacoes` com 3 duplicatas de 30 (10,00%). Para `tempo_ate_finalizar` sem filtros, `n_com_data` deve ser 26, `n_finalizada_sem_data` 1, `n_abertas_ou_em_andamento` 2 e `n_canceladas` 1. Estes números eram derivados dos critérios da spec do Marco 1 e foram **confirmados na M2-5** no banco da fixture, que dá ainda `n_mesmo_dia` 3, média 9,7 (9,65), p50 2, p90 31, p99 31 e máximo 31.
 
 **Geral**
 
@@ -420,13 +423,13 @@ Aplicado na M2-3 sem decisão explícita do autor: carga do catálogo na primeir
 **Decisões em aberto (para o autor)**
 
 0. ~~**Parâmetro desconhecido é ignorado em silêncio**~~ Resolvido: recusado (decisão 19). Texto original: (medido na sonda). Se o modelo escrever o nome de um filtro errado (por exemplo `orgão` em vez de `orgao`), a chamada roda **sem o filtro** e devolve a contagem do conjunto inteiro, o que parece uma resposta correta. Como mitigar: rejeitar parâmetros desconhecidos com `McpException` (se o SDK permitir, ver a verificação 2) e/ou devolver `filtros_aplicados` em toda resposta para o modelo conferir o que valeu.
-1. **47,65% contra 56,47%.** O `.db` tem 56,47% de linhas duplicadas nas 10 colunas guardadas, e o README, o `DATA.md` e o ADR 0003 dizem 47,65%. Como o 47,65% foi calculado (quais colunas)? Esses três documentos precisam de revisão; esta spec usa o valor calculado do banco.
+1. ~~**47,65% contra 56,47%.**~~ Resolvido (decisão 26): os documentos citam só o valor do `.db`.
 2. ~~`total_de_grupos`~~ Resolvido (decisão 20): confirmar a definição (grupos com 5 ou mais pedidos, antes do `limite`) e que a linha "outros (agrupados)" não conta para o `limite`.
 3. ~~`valores_no_catalogo` em `descrever_dataset`: entra?~~ Sim (decisão 15).
 4. ~~Guardar em memória o cálculo das duplicatas (2,2 s) na primeira vez em que for preciso?~~ Sim (decisão 16).
 5. Valores mais próximos: métrica (distância de edição sobre a Chave) e limite de 5.
 6. Validar o esquema do `.db` na partida e falhar com código `1`?
-7. `tempo_ate_finalizar` sem supressão (§9, §11): aceitar o limite conhecido ou suprimir quando `n` for pequeno?
+7. ~~`tempo_ate_finalizar` sem supressão~~ Resolvido (decisão 24): suprime as estatísticas com menos de 5 medidos.
 8. ~~Textos de aviso específicos de `contar_pedidos`~~ Resolvido (decisão 21). A redação dos textos comuns de `limitacoes` segue a §6.4.
 
 ## 16. Referências

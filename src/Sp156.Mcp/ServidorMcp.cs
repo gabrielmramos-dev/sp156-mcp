@@ -22,6 +22,6 @@ public static class ServidorMcp
         {
             Name = Nome,
             Version = typeof(ServidorMcp).Assembly.GetName().Version?.ToString() ?? "0.0.0",
-        }).WithTools<FerramentasDoDataset>().WithTools<FerramentaContarPedidos>();
+        }).WithTools<FerramentasDoDataset>().WithTools<FerramentaContarPedidos>().WithTools<FerramentaTempoAteFinalizar>();
     }
 }

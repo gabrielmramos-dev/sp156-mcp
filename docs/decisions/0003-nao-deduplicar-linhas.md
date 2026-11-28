@@ -7,7 +7,9 @@ date: 2026-10-23
 
 ## Contexto e problema
 
-No 1º trimestre de 2025, 47,65% das linhas reais são duplicatas exatas de outra. Os dados não têm ID de protocolo, então linhas idênticas são indistinguíveis. Exemplo: 3.368 linhas iguais de "Triagem - Agendamento Atualização CadÚnico" no mesmo dia.
+No 1º trimestre de 2025, 56,47% das linhas reais (419.529 de 742.904) são idênticas a outra em todas as 10 colunas guardadas no banco. Os dados não têm ID de protocolo, então linhas idênticas são indistinguíveis. Exemplo: 3.368 linhas iguais de "Triagem - Agendamento Atualização CadÚnico" no mesmo dia (2025-01-06).
+
+> **Correção (2026-11-28, M2-5):** a versão anterior dizia 47,65%, valor cuja origem não foi verificada (provavelmente calculado sobre as 15 colunas do XLSX, com as 5 de endereço). O número acima foi medido no `.db` e é o mesmo que o servidor MCP devolve em `limitacoes`. O exemplo de 3.368 linhas foi conferido no `.db`. A decisão não muda.
 
 ## Opções consideradas
 

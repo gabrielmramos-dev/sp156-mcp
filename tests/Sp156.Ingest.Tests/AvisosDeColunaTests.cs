@@ -74,4 +74,29 @@ public sealed class AvisosDeColunaTests : IDisposable
             [.. Limitacoes.Comuns(medidas), AvisoPrefeitura, AvisoDistrito, AvisoMeio],
             Limitacoes.ParaContagem(medidas, semValor, ["meio_comunicacao", "distrito", "prefeitura_operacional"]));
     }
+
+    private const string Censura =
+        "Censura: pedidos ainda abertos (Aberto ou Em Andamento) e pedidos Finalizada sem data de finalização não têm tempo medido e ficam fora da média e dos percentis; qualquer média de tempo até finalizar é viesada. Pedidos Cancelada não entram na conta.";
+
+    [Fact]
+    public void O_aviso_de_censura_e_o_da_spec()
+    {
+        Assert.Equal(Censura, Limitacoes.TextoCensura);
+    }
+
+    [Fact]
+    public void Tempo_sem_coluna_com_nulo_traz_os_comuns_e_a_censura()
+    {
+        var (medidas, semValor) = MedirFixture();
+
+        Assert.Equal([.. Limitacoes.Comuns(medidas), Censura], Limitacoes.ParaTempo(medidas, semValor, ["tema"]));
+    }
+
+    [Fact]
+    public void Tempo_com_distrito_traz_a_censura_antes_do_aviso_de_coluna()
+    {
+        var (medidas, semValor) = MedirFixture();
+
+        Assert.Equal([.. Limitacoes.Comuns(medidas), Censura, AvisoDistrito], Limitacoes.ParaTempo(medidas, semValor, ["distrito"]));
+    }
 }

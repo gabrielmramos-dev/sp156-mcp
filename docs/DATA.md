@@ -31,7 +31,7 @@ Data de Abertura, Data de Finalização, Meio de Comunicação, Tema, Assunto, S
 | Achado | Consequência |
 |---|---|
 | A aba declara 1.048.576 linhas; só **742.904** têm dado | Contar linhas sem filtrar vazias dá o número errado |
-| **47,65%** das linhas reais são duplicatas exatas | A linha não é uma solicitação única; não deduplicar |
+| **56,47%** das linhas reais (419.529 de 742.904) são idênticas a outra em todas as 10 colunas guardadas no banco | A linha não é uma solicitação única; não deduplicar |
 | `Data de Finalização` ausente vem como string vazia `''`, não como célula vazia: 24.308 linhas (23.504 `Aberto`, 313 `Em Andamento`, **491 `Finalizada`**) | Tratar `''` como nulo; 491 pedidos finalizados não têm data |
 | `Meio de Comunicação` ausente em 1 linha real | O campo é anulável |
 | Status: `Finalizada` 715.139, `Aberto` 23.504, `Cancelada` 3.948, `Em Andamento` 313 | Valores diferem da documentação oficial |

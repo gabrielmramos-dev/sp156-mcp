@@ -29,6 +29,15 @@ A versão 0.1.0 existe como tag local; nada foi publicado.
   - Avisos em `limitacoes` para `prefeitura_operacional`, `distrito` e `meio_comunicacao` quando usados como filtro ou agrupamento, com os nulos do banco inteiro (guardados em `DadosDoBanco`).
   - `FerramentaContarPedidos`: 12 parâmetros, todos opcionais e anuláveis, com descrição; `limite` validado mesmo sem agrupamento. Sem agrupamento, `agrupar_por`, `grupos`, `total_de_grupos` e `sem_valor` saem como `null` (o SDK omitiria nulos, mas o esquema de saída os marca como obrigatórios).
   - Testes opt-in do Marco 2 compartilham um `.db` real por execução (fixture de coleção do xUnit, preguiçosa). Opt-in: `Lixo e limpeza` 79632 (26697, 27920 e 25015 por mês) e `outros (agrupados)` sem filtros de `servico` 332, `orgao` 179, `assunto` 57, `prefeitura_operacional` 3 e `tema` 2.
+- `Sp156.Mcp` (M2-5, ferramenta `tempo_ate_finalizar`):
+  - `EstatisticaDeDias`: média (1 casa, `decimal`, para longe de zero) e percentis nearest-rank (`k = (P * n + 99) / 100`) a partir do histograma de dias, sem expandir linhas.
+  - `TempoAteFinalizar`: categorias (`n_com_data`, `n_duracao_negativa`, `n_finalizada_sem_data`, `n_abertas_ou_em_andamento`, `n_canceladas`, `n_mesmo_dia`) e histograma das Finalizada com data, com os mesmos filtros de `contar_pedidos`. Com menos de 5 medidos, média, percentis e máximo saem `null`; as contagens ficam exatas.
+  - `limitacoes`: os 4 textos comuns, o aviso de censura da spec e os avisos de coluna.
+  - `FerramentaTempoAteFinalizar`: os 10 filtros, opcionais e anuláveis, com as descrições compartilhadas com `contar_pedidos` (`DescricoesDosFiltros`).
+  - Opt-in no arquivo real: todos os valores da §13 (sem filtros: 714648 medidos, média 18,6, p50 1, p90 44, p99 336, máx. 576; `Lixo e limpeza`: 78434, p50 2, p90 5).
+
+### Corrigido
+- README, `docs/DATA.md` e ADR 0003: o percentual de linhas duplicadas passa de 47,65% (origem não verificada) para **56,47% (419.529 de 742.904)**, medido no `.db` sobre as 10 colunas guardadas, o mesmo valor que o servidor devolve em `limitacoes`. O exemplo de 3.368 linhas iguais do ADR 0003 foi conferido no `.db`.
 
 ## [0.1.0] - 2026-11-12
 

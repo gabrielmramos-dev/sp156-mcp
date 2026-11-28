@@ -116,8 +116,14 @@ public static class Limitacoes
         ArgumentNullException.ThrowIfNull(semValor);
         ArgumentNullException.ThrowIfNull(colunasUsadas);
 
+        return [.. Comuns(medidas), .. AvisosDeColuna(medidas, semValor, colunasUsadas)];
+    }
+
+    // Um aviso por coluna com nulo usada, na ordem prefeitura, distrito, meio, sem repetir.
+    private static List<string> AvisosDeColuna(MedidasDoBanco medidas, LinhasSemValor semValor, IEnumerable<string> colunasUsadas)
+    {
         var usadas = colunasUsadas.ToHashSet(StringComparer.Ordinal);
-        var textos = new List<string>(Comuns(medidas));
+        var textos = new List<string>();
         foreach (var (coluna, texto, linhas) in new[]
         {
             ("prefeitura_operacional", TextoSemPrefeitura, semValor.PrefeituraOperacional),
@@ -130,6 +136,20 @@ public static class Limitacoes
         }
 
         return textos;
+    }
+
+    /// <summary>Aviso fixo de <c>tempo_ate_finalizar</c> (spec M2, §9).</summary>
+    public const string TextoCensura =
+        "Censura: pedidos ainda abertos (Aberto ou Em Andamento) e pedidos Finalizada sem data de finalização não têm tempo medido e ficam fora da média e dos percentis; qualquer média de tempo até finalizar é viesada. Pedidos Cancelada não entram na conta.";
+
+    /// <summary>Os 4 textos comuns, a censura e os avisos de coluna, nessa ordem (decisão da M2-5).</summary>
+    public static IReadOnlyList<string> ParaTempo(MedidasDoBanco medidas, LinhasSemValor semValor, IEnumerable<string> colunasUsadas)
+    {
+        ArgumentNullException.ThrowIfNull(medidas);
+        ArgumentNullException.ThrowIfNull(semValor);
+        ArgumentNullException.ThrowIfNull(colunasUsadas);
+
+        return [.. Comuns(medidas), TextoCensura, .. AvisosDeColuna(medidas, semValor, colunasUsadas)];
     }
 
     /// <summary>Percentual com 2 casas, vírgula decimal e arredondamento para longe de zero (decisão 18).</summary>
