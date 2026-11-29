@@ -28,6 +28,7 @@ public sealed class DescricaoDoDatasetArquivoRealTests(BancoDoArquivoReal banco)
             () => Assert.Equal(new LinhasSemValor(367648, 374346, 1), d.LinhasSemValor),
             () => Assert.Contains("de 2025-01-01 a 2025-03-31.", d.Limitacoes[1]),
             () => Assert.Contains(" 56,47% das linhas (419529 de 742904) ", d.Limitacoes[2]),
+            () => Assert.Contains("(só 323375 combinações são distintas)", d.Limitacoes[2]),
             () => Assert.Contains("não anterior a 2026-08-05 ", d.Limitacoes[3]));
     }
 }

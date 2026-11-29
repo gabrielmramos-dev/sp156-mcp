@@ -24,9 +24,9 @@ public static class Limitacoes
     public const string TextoPeriodo =
         "Este conjunto cobre apenas as solicitações abertas de {0} a {1}. Não permite concluir nada sobre outros períodos.";
 
-    /// <summary>{0}: percentual com duas casas e vírgula; {1}: linhas duplicadas; {2}: total de linhas.</summary>
+    /// <summary>{0}: percentual com duas casas e vírgula; {1}: linhas duplicadas; {2}: total de linhas; {3}: combinações distintas.</summary>
     public const string TextoDuplicatas =
-        "A unidade é a linha registrada. Os dados não têm ID de protocolo e {0}% das linhas ({1} de {2}) são idênticas a outra linha em todas as colunas guardadas; as contagens são de linhas registradas, não de problemas ou de pessoas distintas.";
+        "A unidade é a linha registrada. Os dados não têm ID de protocolo e {0}% das linhas ({1} de {2}) repetem outra linha idêntica em todas as colunas guardadas (só {3} combinações são distintas); as contagens são de linhas registradas, não de problemas ou de pessoas distintas.";
 
     /// <summary>{0}: maior <c>data_finalizacao</c>.</summary>
     public const string TextoStatus =
@@ -73,7 +73,8 @@ public static class Limitacoes
             TextoCobertura,
             string.Format(invariante, TextoPeriodo, Texto(medidas.DataAberturaMinima), Texto(medidas.DataAberturaMaxima)),
             string.Format(invariante, TextoDuplicatas,
-                Percentual(medidas.LinhasDuplicadas, medidas.TotalLinhas), medidas.LinhasDuplicadas, medidas.TotalLinhas),
+                Percentual(medidas.LinhasDuplicadas, medidas.TotalLinhas), medidas.LinhasDuplicadas, medidas.TotalLinhas,
+                medidas.TotalLinhas - medidas.LinhasDuplicadas),
             string.Format(invariante, TextoStatus, Texto(medidas.DataFinalizacaoMaxima)),
         ];
     }

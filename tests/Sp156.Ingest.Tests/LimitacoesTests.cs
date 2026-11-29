@@ -34,7 +34,7 @@ public sealed class LimitacoesTests : IDisposable
                 "Este conjunto cobre apenas as solicitações abertas de {0} a {1}. Não permite concluir nada sobre outros períodos.",
                 Limitacoes.TextoPeriodo),
             () => Assert.Equal(
-                "A unidade é a linha registrada. Os dados não têm ID de protocolo e {0}% das linhas ({1} de {2}) são idênticas a outra linha em todas as colunas guardadas; as contagens são de linhas registradas, não de problemas ou de pessoas distintas.",
+                "A unidade é a linha registrada. Os dados não têm ID de protocolo e {0}% das linhas ({1} de {2}) repetem outra linha idêntica em todas as colunas guardadas (só {3} combinações são distintas); as contagens são de linhas registradas, não de problemas ou de pessoas distintas.",
                 Limitacoes.TextoDuplicatas),
             () => Assert.Equal(
                 "O status é um retrato de data desconhecida, não anterior a {0} (data da última finalização no arquivo); a data de extração não foi medida.",
@@ -61,7 +61,7 @@ public sealed class LimitacoesTests : IDisposable
             {
                 Limitacoes.TextoCobertura,
                 "Este conjunto cobre apenas as solicitações abertas de 2025-01-06 a 2025-03-18. Não permite concluir nada sobre outros períodos.",
-                "A unidade é a linha registrada. Os dados não têm ID de protocolo e 10,00% das linhas (3 de 30) são idênticas a outra linha em todas as colunas guardadas; as contagens são de linhas registradas, não de problemas ou de pessoas distintas.",
+                "A unidade é a linha registrada. Os dados não têm ID de protocolo e 10,00% das linhas (3 de 30) repetem outra linha idêntica em todas as colunas guardadas (só 27 combinações são distintas); as contagens são de linhas registradas, não de problemas ou de pessoas distintas.",
                 "O status é um retrato de data desconhecida, não anterior a 2025-03-28 (data da última finalização no arquivo); a data de extração não foi medida.",
             },
             textos);

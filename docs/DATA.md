@@ -31,7 +31,7 @@ Data de Abertura, Data de Finalização, Meio de Comunicação, Tema, Assunto, S
 | Achado | Consequência |
 |---|---|
 | A aba declara 1.048.576 linhas; só **742.904** têm dado | Contar linhas sem filtrar vazias dá o número errado |
-| **56,47%** das linhas reais (419.529 de 742.904) são idênticas a outra em todas as 10 colunas guardadas no banco | A linha não é uma solicitação única; não deduplicar |
+| **56,47%** das linhas reais (419.529 de 742.904) repetem outra linha idêntica em todas as 10 colunas guardadas no banco (só 323.375 combinações distintas; 485.649 linhas, 65,37%, estão em grupos de 2 ou mais, contando a primeira) | A linha não é uma solicitação única; não deduplicar |
 | `Data de Finalização` ausente vem como string vazia `''`, não como célula vazia: 24.308 linhas (23.504 `Aberto`, 313 `Em Andamento`, **491 `Finalizada`**) | Tratar `''` como nulo; 491 pedidos finalizados não têm data |
 | `Meio de Comunicação` ausente em 1 linha real | O campo é anulável |
 | Status: `Finalizada` 715.139, `Aberto` 23.504, `Cancelada` 3.948, `Em Andamento` 313 | Valores diferem da documentação oficial |
@@ -68,7 +68,7 @@ Baixados do portal em 2026-11-29 e ingeridos com o `ingerir` do Marco 1 num `.db
 | Última finalização | 2026-08-04 | 2026-08-05 | 2026-10-08 |
 | Status | Finalizada 343.501, Aberto 4.263, Cancelada 2.207, Em Andamento 172 | Finalizada 715.139, Aberto 23.504, Cancelada 3.948, Em Andamento 313 | Finalizada 396.501, Aberto 79.926, Em Andamento 6.473, Cancelada 1.331, **Em Aprovação 1** |
 | Finalizada sem data | 81 | 491 | 3.975 |
-| Linhas idênticas a outra (10 colunas) | 38,67% | 56,47% | 43,98% |
+| Linhas que repetem outra idêntica (10 colunas) | 38,67% | 56,47% | 43,98% |
 | Sem prefeitura / sem distrito | 100.240 / 87.302 | 367.648 / 374.346 | 181.641 / 181.309 |
 | Valores distintos de tema / assunto / serviço / órgão / prefeitura / distrito | 26 / 147 / 493 / 336 / 36 / 96 | 28 / 204 / 707 / 517 / 38 / 96 (spec M2, §13, conferido pelo teste opt-in) | 28 / 200 / 684 / 1.372 / 36 / 190 |
 
