@@ -1,7 +1,7 @@
 # Changelog
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
-As versões 0.1.0 e 0.2.0 existem como tags locais; nada foi publicado.
+As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release foi publicado.
 
 ## [Não lançado]
 
