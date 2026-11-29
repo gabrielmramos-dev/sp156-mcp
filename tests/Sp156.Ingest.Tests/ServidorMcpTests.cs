@@ -29,6 +29,21 @@ public class ServidorMcpTests
     }
 
     [Fact]
+    public async Task Versao_anunciada_e_a_do_marco_2_em_tres_partes()
+    {
+        var (cliente, host) = await Subir();
+        try
+        {
+            Assert.Equal("0.2.0", cliente.ServerInfo?.Version);
+        }
+        finally
+        {
+            await cliente.DisposeAsync();
+            await host.StopAsync();
+        }
+    }
+
+    [Fact]
     public async Task Servidor_se_apresenta_como_sp156_mcp_com_versao()
     {
         var (cliente, host) = await Subir();

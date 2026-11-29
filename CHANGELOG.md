@@ -1,9 +1,13 @@
 # Changelog
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
-A versão 0.1.0 existe como tag local; nada foi publicado.
+As versões 0.1.0 e 0.2.0 existem como tags locais; nada foi publicado.
 
 ## [Não lançado]
+
+## [0.2.0] - 2026-11-29
+
+Marco 2: servidor MCP local, por stdio, com três ferramentas (`descrever_dataset`, `contar_pedidos` e `tempo_ate_finalizar`). Não há servidor hospedado.
 
 ### Alterado
 - Documentação (`docs/DATA.md`): registro do arquivo medido (nome, tamanho, SHA-256 e data de modificação local), correção sobre o período coberto (a página da Transparência está desatualizada em relação ao portal de dados abertos) e novos itens em "ainda não verificado" (CSV, retificação de 2025, só o 1º TRI 2025 medido).
@@ -38,6 +42,10 @@ A versão 0.1.0 existe como tag local; nada foi publicado.
 - `Sp156.Mcp` (M2-6, testes com processo real stdio):
   - Funcional (`ProcessoRealTests`): o cliente stdio do SDK inicia `dotnet Sp156.Mcp.dll --db <fixture>`, lista as 3 ferramentas, chama `descrever_dataset` e vê `orgão` recusado, o que prova que o `Programa` liga `ValidarArgumentos()`. O log do host chega pelo stderr.
   - Pureza do stdout (`PurezaDoStdoutTests`): uma conversa JSON-RPC completa escrita no stdin, e o stdout lido cru; toda linha é um objeto JSON-RPC, há uma resposta por id e o processo sai com `0`. Um segundo cenário apaga o banco depois da partida: a exceção do SQLite vira o erro genérico do SDK e o stdout continua puro.
+- `Sp156.Mcp` (M2-7, documentação e demonstração):
+  - README: estado (Marco 2 concluído, só local), o que o servidor faz, como usar com um cliente MCP (DLL em Release, caminhos absolutos, `claude mcp add` e configuração em JSON), as três ferramentas, os filtros, a supressão e uma demonstração com números de uma execução real sobre o 1º trimestre de 2025.
+  - Verificado no Claude Code 2.1.325: `/mcp` mostra o `sp156` conectado com 3 ferramentas e `contar_pedidos` devolve os números da demonstração. A configuração do Claude Desktop não foi testada.
+  - `serverInfo.version` passa de `1.0.0.0` (padrão do assembly) para `0.2.0` (`<Version>` no projeto, impresso em três partes).
 
 ### Corrigido
 - README, `docs/DATA.md` e ADR 0003: o percentual de linhas duplicadas passa de 47,65% (origem não verificada) para **56,47% (419.529 de 742.904)**, medido no `.db` sobre as 10 colunas guardadas, o mesmo valor que o servidor devolve em `limitacoes`. O exemplo de 3.368 linhas iguais do ADR 0003 foi conferido no `.db`.

@@ -4,7 +4,7 @@ Instruções para agentes de código (Claude Code, Codex, Cursor etc.). Fonte ú
 
 ## Projeto
 
-Servidor MCP não oficial, em C#/.NET, sobre os dados abertos do SP156 (Prefeitura de São Paulo). **Estado atual: Marco 1 concluído (ingestão XLSX → SQLite). Marco 2 (servidor MCP) em andamento: M2-1 a M2-6 prontas (falta a M2-7: README e demonstração), servidor com as três ferramentas (`descrever_dataset`, `contar_pedidos` e `tempo_ate_finalizar`).**
+Servidor MCP não oficial, em C#/.NET, sobre os dados abertos do SP156 (Prefeitura de São Paulo). **Estado atual: Marco 1 concluído (ingestão XLSX → SQLite). Marco 2 concluído (v0.2.0): servidor MCP local, por stdio, com as três ferramentas (`descrever_dataset`, `contar_pedidos` e `tempo_ate_finalizar`). Não há spec vigente para um próximo marco; hospedar o servidor exigiria uma spec nova.**
 
 Leia antes de agir: `docs/spec-m1-ingestao.md`, `docs/spec-m2-servidor-mcp.md`, `docs/DATA.md`, `docs/decisions/`.
 

@@ -21,7 +21,7 @@ public static class ServidorMcp
         return servicos.AddMcpServer(opcoes => opcoes.ServerInfo = new Implementation
         {
             Name = Nome,
-            Version = typeof(ServidorMcp).Assembly.GetName().Version?.ToString() ?? "0.0.0",
+            Version = typeof(ServidorMcp).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
         }).WithTools<FerramentasDoDataset>().WithTools<FerramentaContarPedidos>().WithTools<FerramentaTempoAteFinalizar>();
     }
 }

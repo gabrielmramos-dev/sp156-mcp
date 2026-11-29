@@ -7,11 +7,12 @@ Servidor [MCP](https://modelcontextprotocol.io) **não oficial**, em C#, sobre o
 ## Estado
 
 - **Marco 1: ingestão concluída.** Lê o XLSX do SP156 e grava os pedidos em um banco SQLite, sem nenhuma coluna de endereço ou coordenada. Há um comando de linha de comando (`ingerir`) para isso.
-- **Marco 2: servidor MCP, em andamento.** O servidor sobe por stdio e abre o banco só para leitura, mas ainda não tem ferramentas: um cliente MCP não consegue consultar nada por enquanto.
+- **Marco 2: servidor MCP, concluído.** O servidor roda **localmente, por stdio**, abre o banco só para leitura e tem três ferramentas: `descrever_dataset`, `contar_pedidos` e `tempo_ate_finalizar`.
+- **Não há servidor hospedado.** Cada pessoa gera o próprio `.db` e aponta o próprio cliente MCP para ele. Um servidor público (HTTP, controle de acesso, privacidade diante de consultas automatizadas) seria um marco futuro, com spec própria.
 
-## O que pretende ser
+## O que faz
 
-Permitir que um assistente de IA responda perguntas agregadas sobre pedidos feitos ao SP156 (quantos, onde, quando, tendência), sempre acompanhadas das ressalvas dos dados. Exemplo de pergunta: "quais distritos mais pediram remoção de entulho no 1º trimestre de 2025?". Isso é o objetivo do Marco 2, não algo que já funciona.
+Permite que um assistente de IA responda perguntas agregadas sobre os pedidos feitos ao SP156 (quantos, de que tema, em que mês, quanto tempo até finalizar). Toda resposta traz as ressalvas dos dados no campo `limitacoes`. O servidor só devolve contagens e estatísticas, nunca linhas individuais.
 
 ## Requisitos
 
@@ -39,6 +40,79 @@ dotnet run --project src/Sp156.Cli -- ingerir <arquivo.xlsx> <saida.db>
 - Argumentos errados: texto de uso na saída de erro e código `2`.
 - As mensagens trazem só caminhos, nomes de coluna e número de linha, nunca o conteúdo das células. O esquema do banco está na [spec](docs/spec-m1-ingestao.md).
 
+## Usar com um cliente MCP
+
+1. Compile em Release:
+
+   ```bash
+   dotnet build -c Release
+   ```
+
+2. Gere o banco fora do repositório, por exemplo em `~/sp156/pedidos.db`. A ingestão do 1º trimestre de 2025 levou 8,19 s nesta máquina:
+
+   ```bash
+   mkdir -p ~/sp156
+   dotnet src/Sp156.Cli/bin/Release/net10.0/Sp156.Cli.dll ingerir <arquivo.xlsx> ~/sp156/pedidos.db
+   ```
+
+   A pasta de destino precisa existir: o `ingerir` não a cria.
+
+3. Configure o cliente para iniciar o servidor com **caminhos absolutos**. O banco vem de `--db` ou da variável `SP156_DB`; o argumento vence. Sem banco válido, o servidor termina com código `1` e a mensagem vai para o stderr.
+
+   No Claude Code (o `--` separa as opções do `claude` das do servidor):
+
+   ```bash
+   claude mcp add sp156 -- dotnet /caminho/absoluto/sp156-mcp/src/Sp156.Mcp/bin/Release/net10.0/Sp156.Mcp.dll --db /caminho/absoluto/pedidos.db
+   ```
+
+   Em clientes configurados por JSON (por exemplo, o `claude_desktop_config.json` do Claude Desktop):
+
+   ```json
+   {
+     "mcpServers": {
+       "sp156": {
+         "command": "dotnet",
+         "args": [
+           "/caminho/absoluto/sp156-mcp/src/Sp156.Mcp/bin/Release/net10.0/Sp156.Mcp.dll",
+           "--db",
+           "/caminho/absoluto/pedidos.db"
+         ]
+       }
+     }
+   }
+   ```
+
+Prefira iniciar pela DLL a usar `dotnet run`: a DLL não recompila a cada partida. Nos testes, `dotnet run` também manteve o stdout limpo, mesmo quando precisou recompilar.
+
+O stdout é só do protocolo (JSON-RPC, uma mensagem por linha); os logs vão para o stderr. A primeira chamada de ferramenta lê o catálogo de valores do banco e levou cerca de 4,5 s no arquivo real; as seguintes levaram de 1 a 380 ms.
+
+## Ferramentas
+
+| Ferramenta | O que devolve |
+|---|---|
+| `descrever_dataset` | Total de linhas, período, contagem por status e por mês, valores distintos por coluna, linhas sem valor e as limitações dos dados. Sem parâmetros. |
+| `contar_pedidos` | Total de pedidos com os filtros e, opcionalmente, os grupos de `agrupar_por` (uma das 8 colunas categóricas ou `mes`), até `limite` grupos (padrão 20, de 1 a 100). |
+| `tempo_ate_finalizar` | Dias da abertura à finalização dos pedidos `Finalizada` com data: média, p50, p90, p99 e máximo, mais as contagens do que ficou de fora (abertas, canceladas, finalizadas sem data, duração negativa). |
+
+- **Filtros** (`contar_pedidos` e `tempo_ate_finalizar`): `tema`, `assunto`, `servico`, `status`, `orgao`, `prefeitura_operacional`, `distrito`, `meio_comunicacao`, `data_abertura_de` e `data_abertura_ate` (`yyyy-MM-dd`, inclusive). Todos são opcionais e combinados com E. Os de texto casam sem diferenciar maiúsculas, acentos e espaços extras.
+- **Valor desconhecido** num filtro vira erro, com até 5 sugestões do catálogo.
+- **Parâmetro desconhecido** (por exemplo, `orgão` em vez de `orgao`) vira erro, com a lista dos parâmetros válidos. Ele não é ignorado.
+- **Supressão:** grupos com menos de 5 pedidos são somados em `outros (agrupados)`, e o total é preservado. Valores com menos de 5 linhas não entram no catálogo, então filtrar por eles dá o mesmo erro de um valor inexistente. Com menos de 5 pedidos medidos, `tempo_ate_finalizar` devolve média, percentis e máximo como `null`. A supressão reduz a exposição de grupos pequenos, mas **não é garantia de anonimato**.
+
+## Demonstração
+
+Esta conversa foi feita com o servidor real (DLL em Release) sobre o `.db` do 1º trimestre de 2025, por JSON-RPC cru. Os números vêm dessa execução; o campo `limitacoes` foi omitido.
+
+| Pergunta | Chamada | Resposta |
+|---|---|---|
+| O que tem no banco? | `descrever_dataset` | 742904 linhas, abertas de 2025-01-01 a 2025-03-31. Finalizada 715139, Aberto 23504, Cancelada 3948, Em Andamento 313. |
+| Quais os temas com mais pedidos? | `contar_pedidos`, `agrupar_por: "tema"`, `limite: 5` | Cidadania e assistência social 198935, Rua e bairro 105023, Trânsito e Transporte 104857, Lixo e limpeza 79632, Cultura, esporte e lazer 46108. `outros (agrupados)` 2. 27 temas com 5 ou mais pedidos. |
+| Lixo e limpeza por mês? | `contar_pedidos`, `tema: "lixo e limpeza"`, `agrupar_por: "mes"` | 2025-01: 26697, 2025-02: 27920, 2025-03: 25015. |
+| Quanto tempo até finalizar Lixo e limpeza? | `tempo_ate_finalizar`, `tema: "Lixo e limpeza"` | 78434 pedidos medidos. Média 3,7 dias, p50 2, p90 5, p99 30, máximo 555. Fora da medida: 882 abertos ou em andamento, 280 cancelados, 36 finalizados sem data. |
+| Filtro com erro de digitação | `contar_pedidos`, `tema: "Lixo e limpesa"` | Erro: `Valor desconhecido para 'tema': 'Lixo e limpesa'. Valores válidos mais próximos: 'Lixo e limpeza', ...` |
+
+As 7 linhas do stdout dessa conversa eram todas mensagens JSON-RPC, e o processo terminou com código `0`.
+
 ## O que está garantido e como foi verificado
 
 - **O banco não tem coluna de endereço nem de coordenadas** (Logradouro, Número, CEP, Latitude, Longitude). Essas colunas não são mapeadas para o modelo nem gravadas ([ADR 0002](docs/decisions/0002-privacidade-sem-enderecos.md)). Verificado por teste do esquema (`PRAGMA table_info`).
@@ -53,6 +127,8 @@ dotnet run --project src/Sp156.Cli -- ingerir <arquivo.xlsx> <saida.db>
 - **O que a biblioteca de leitura decodifica em memória.** A proteção vale para o que é mapeado para o modelo e gravado no banco; o teste de amostra não diz nada sobre o que o Sylvan.Data.Excel lê na memória do processo.
 - **A amostra de privacidade é uma amostra**, não uma verificação exaustiva: só valores com 7 ou mais caracteres e, no máximo, 200 por coluna. A cobertura para `Número` é praticamente nula (1 valor na amostra, porque quase todos os números de imóvel têm menos de 7 caracteres). **A proteção de `Número` vem do esquema** (a coluna não existe), não da amostra.
 - A amostra só procura a forma UTF-8 exata dos valores.
+- **Clientes MCP além do Claude Code.** O servidor foi testado com o cliente stdio do SDK, por JSON-RPC cru e no Claude Code 2.1.325 (2026-11-29), com a configuração acima: `/mcp` mostrou o `sp156` conectado com 3 ferramentas, e uma chamada a `contar_pedidos` (Lixo e limpeza por mês) devolveu os números da demonstração. Só essa ferramenta foi chamada pelo Claude Code. A configuração em JSON do Claude Desktop não foi testada.
+- **Uso como servidor público.** O servidor só foi pensado para uso local. A supressão de grupos pequenos não impede que alguém compare consultas parecidas para deduzir um grupo pequeno.
 
 ## Limitações dos dados
 
@@ -67,7 +143,8 @@ dotnet run --project src/Sp156.Cli -- ingerir <arquivo.xlsx> <saida.db>
 ```
 src/Sp156.Ingest/            leitura do XLSX e gravação em SQLite
 src/Sp156.Cli/               linha de comando (comando `ingerir`)
-tests/Sp156.Ingest.Tests/    testes e fixture fictícia
+src/Sp156.Mcp/               servidor MCP (stdio, banco só leitura, 3 ferramentas)
+tests/Sp156.Ingest.Tests/    testes e fixture fictícia (ingestão e servidor)
 tools/spike-xlsx/            medição descartável de bibliotecas (fora da solução)
 docs/                        spec, dados, decisões (ADRs), diário de aprendizagem
 ```

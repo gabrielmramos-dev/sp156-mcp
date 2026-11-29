@@ -1,6 +1,6 @@
 # Spec M2: Servidor MCP do SP156
 
-> **Status: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`), M2-4 (`contar_pedidos`) M2-5 (`tempo_ate_finalizar`) e M2-6 (testes com processo real) implementadas; decisões 15 a 18 tomadas na M2-3, 19 a 23 na M2-4 e 24 a 26 na M2-5. O que a implementação confirmou está na §4 e na §15.**
+> **Status: Marco 2 concluído em 2026-11-29 (v0.2.0); M2-7 (README e demonstração) feita.** Histórico: rascunho de especificação (tarefa M2-0), escrito em 2026-11-12 e ajustado no mesmo dia com as decisões do autor (seção 3, decisões 10 a 14). M2-1 (esqueleto do servidor), M2-2 (catálogo e validação de entrada), M2-3 (`descrever_dataset`), M2-4 (`contar_pedidos`), M2-5 (`tempo_ate_finalizar`) e M2-6 (testes com processo real) implementadas; decisões 15 a 18 tomadas na M2-3, 19 a 23 na M2-4 e 24 a 26 na M2-5. O que a implementação confirmou está na §4 e na §15.**
 
 Convenções deste documento:
 
