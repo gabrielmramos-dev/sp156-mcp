@@ -5,6 +5,12 @@ As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release
 
 ## [Não lançado]
 
+### Alterado
+- Documentação (M3-0, medição para o Marco 3): `docs/DATA.md` ganha o dicionário "2020 em diante" e a seção "Outros arquivos medidos" (1º TRI 2020, 1º TRI 2025 e 3º TRI 2026: tamanho, SHA-256, colunas, totais, status e quebras entre períodos, como a coluna `Bairro` em 2020, distritos numéricos em 2026, prefeituras renomeadas e linhas de teste). O 1º TRI 2025 do portal é idêntico ao arquivo já medido.
+- README: capa, demonstração em vídeo (`docs/assets/`), badges e navegação no topo. A capa e a demonstração citam números do 1º TRI 2025 e precisarão ser regeneradas quando o banco tiver mais trimestres.
+- Documentação (M3-1, medição bruta dos 27 trimestres de 2020 em diante): `docs/DATA.md` ganha a tabela por trimestre e o banco combinado de medição. 22 arquivos ingerem com o `ingerir` atual (12.186.244 linhas, 2,3 GB) e 5 falham: nome de aba diferente em 3, sem a coluna `Serviço` no 2º TRI 2024 e linhas sem `Tema` no 4º TRI 2025. O 4º TRI 2020 está truncado no limite de linhas do XLSX. Com o banco combinado, a 1ª chamada do servidor levou 139,6 s.
+- `docs/spec-m3-mais-periodos.md`: rascunho da spec do Marco 3: decisões 1 a 12 tomadas pelo autor (linhas de teste mantidas; medir antes de mudar o esquema) e decisões 13 a 16, abertas pela medição, aguardando o autor. Nada implementado.
+
 ## [0.2.0] - 2026-11-29
 
 Marco 2: servidor MCP local, por stdio, com três ferramentas (`descrever_dataset`, `contar_pedidos` e `tempo_ate_finalizar`). Não há servidor hospedado.
