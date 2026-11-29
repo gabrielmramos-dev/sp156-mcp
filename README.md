@@ -1,8 +1,35 @@
+<p align="center">
+  <img src="docs/assets/capa.png" alt="sp156-mcp: pergunte aos dados abertos do SP156 em linguagem natural, com as ressalvas junto" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/gabrielmramos-dev/sp156-mcp/actions/workflows/ci.yml"><img src="https://github.com/gabrielmramos-dev/sp156-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/gabrielmramos-dev/sp156-mcp/tags"><img src="https://img.shields.io/github/v/tag/gabrielmramos-dev/sp156-mcp?label=vers%C3%A3o&color=ff7a45" alt="Versão"></a>
+  <img src="https://img.shields.io/badge/.NET-10-512bd4" alt=".NET 10">
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-stdio-2ec4b6" alt="MCP stdio"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-blue" alt="Licença MIT"></a>
+  <img src="https://img.shields.io/badge/dados-CC0-lightgrey" alt="Dados CC0">
+</p>
+
+<p align="center">
+  <a href="#usar-com-um-cliente-mcp">Usar</a> ·
+  <a href="#ferramentas">Ferramentas</a> ·
+  <a href="#demonstração">Demonstração</a> ·
+  <a href="#limitações-dos-dados">Limitações</a> ·
+  <a href="docs/DATA.md">Sobre os dados</a>
+</p>
+
 # sp156-mcp
 
-Servidor [MCP](https://modelcontextprotocol.io) **não oficial**, em C#, sobre os dados abertos do SP156 (Central de Atendimento da Prefeitura de São Paulo).
+Servidor [MCP](https://modelcontextprotocol.io) **não oficial**, em C#, sobre os dados abertos do SP156 (Central de Atendimento da Prefeitura de São Paulo). Um assistente de IA, como o Claude, passa a responder perguntas sobre os pedidos da população e recebe junto os limites dos dados.
 
 > **Este projeto não é oficial.** Não tem vínculo, afiliação nem endosso da Prefeitura de São Paulo nem da Prodam.
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Demonstração: perguntas sobre temas, meses, serviços e tempo até finalizar, com respostas reais do servidor" width="100%">
+</p>
+
+<p align="center"><sub>Respostas reais do servidor sobre o 1º trimestre de 2025. <a href="docs/assets/demo.mp4">Vídeo em alta resolução (MP4, 58 s)</a>.</sub></p>
 
 ## Estado
 
