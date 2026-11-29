@@ -16,7 +16,8 @@
   <a href="#ferramentas">Ferramentas</a> ·
   <a href="#demonstração">Demonstração</a> ·
   <a href="#limitações-dos-dados">Limitações</a> ·
-  <a href="docs/DATA.md">Sobre os dados</a>
+  <a href="docs/DATA.md">Sobre os dados</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
 # sp156-mcp

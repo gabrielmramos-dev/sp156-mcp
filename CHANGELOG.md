@@ -6,6 +6,7 @@ As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release
 ## [Não lançado]
 
 ### Alterado
+- `README.en.md`: tradução do README para o inglês, com link de idioma nos dois arquivos. Dados, nomes de ferramenta e mensagens do servidor continuam em português; se as versões divergirem, vale a em português.
 - Demonstração em vídeo e GIF do README regenerados: a cena de ressalvas passa a usar o texto novo de duplicatas e diz que é um resumo, em texto próprio, das ressalvas e regras do servidor.
 - Privacidade (M3-2): a coluna `Bairro`, presente em 7 arquivos de 2020 e 2024, entra no ADR 0002 com as outras colunas de endereço. Teste novo com uma planilha de 16 colunas prova que o valor de `Bairro` não chega ao `.db` (o teste falhou com uma mutação temporária que lia `Bairro`). Nenhuma mudança no código de ingestão.
 - Spec M3: decisões 13 a 16 tomadas (catálogo e medidas calculados na ingestão, com índices; lista fechada de nomes de aba; 4º TRI 2020 incluído com aviso e 2º TRI 2024 fora; linhas inválidas puladas com contagem). ADR 0009 (pular linhas inválidas na ingestão).
