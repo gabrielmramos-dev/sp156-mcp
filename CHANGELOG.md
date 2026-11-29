@@ -6,6 +6,7 @@ As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release
 ## [Não lançado]
 
 ### Alterado
+- Capa, GIF e vídeo da demonstração em inglês (`docs/assets/*-en.*`), usados no `README.en.md`. Mesmos números; dados e mensagens do servidor em português, com tradução curta ao lado.
 - `README.en.md`: tradução do README para o inglês, com link de idioma nos dois arquivos. Dados, nomes de ferramenta e mensagens do servidor continuam em português; se as versões divergirem, vale a em português.
 - Demonstração em vídeo e GIF do README regenerados: a cena de ressalvas passa a usar o texto novo de duplicatas e diz que é um resumo, em texto próprio, das ressalvas e regras do servidor.
 - Privacidade (M3-2): a coluna `Bairro`, presente em 7 arquivos de 2020 e 2024, entra no ADR 0002 com as outras colunas de endereço. Teste novo com uma planilha de 16 colunas prova que o valor de `Bairro` não chega ao `.db` (o teste falhou com uma mutação temporária que lia `Bairro`). Nenhuma mudança no código de ingestão.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/capa.png" alt="sp156-mcp: ask São Paulo's SP156 open data in natural language, with the caveats attached (image in Portuguese)" width="100%">
+  <img src="docs/assets/capa-en.png" alt="sp156-mcp: ask São Paulo's SP156 open data in plain language, with the caveats attached" width="100%">
 </p>
 
 <p align="center">
@@ -26,13 +26,13 @@ An **unofficial** [MCP](https://modelcontextprotocol.io) server, written in C#, 
 
 > **This project is not official.** It has no link to, affiliation with, or endorsement from the City of São Paulo or Prodam.
 
-> **Language note.** The data, the tool names, the parameters and the server's messages are in Portuguese, as are the cover image, the demo video and the rest of the documentation (`docs/`). This file is an English translation of [README.md](README.md); if they differ, the Portuguese version is the reference.
+> **Language note.** The data, the tool names, the parameters and the server's messages are in Portuguese, as is the rest of the documentation (`docs/`). This file is an English translation of [README.md](README.md); if they differ, the Portuguese version is the reference.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Demo (in Portuguese): questions about themes, months, services and time to completion, with real server answers" width="100%">
+  <img src="docs/assets/demo-en.gif" alt="Demo: questions about themes, months, services and time to completion, with real server answers" width="100%">
 </p>
 
-<p align="center"><sub>Real server answers about Q1 2025, in Portuguese. <a href="docs/assets/demo.mp4">High-resolution video (MP4, 58 s)</a>.</sub></p>
+<p align="center"><sub>Real server answers about Q1 2025; data values and server messages stay in Portuguese, with short translations. <a href="docs/assets/demo-en.mp4">High-resolution video (MP4, 58 s)</a>.</sub></p>
 
 ## Status
 
