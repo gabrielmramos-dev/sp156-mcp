@@ -24,7 +24,7 @@ Os números abaixo foram **medidos por inspeção** do arquivo `arquivo-final-1-
 
 Data de Abertura, Data de Finalização, Meio de Comunicação, Tema, Assunto, Serviço, Status, Órgão, Prefeitura Operacional, Distrito.
 
-**Descartadas na ingestão (5):** Logradouro, Número, CEP, Latitude, Longitude.
+**Descartadas na ingestão (6):** Logradouro, Número, CEP, Latitude, Longitude e `Bairro`, esta só nos arquivos que a têm (7 dos 27 trimestres de 2020 em diante; ver "Medição dos 27 trimestres"). Nenhuma é mapeada: a ingestão lê só as 10 colunas usadas, pelo nome do cabeçalho.
 
 ## Armadilhas confirmadas
 

@@ -142,7 +142,7 @@ As 7 linhas do stdout dessa conversa eram todas mensagens JSON-RPC, e o processo
 
 ## O que está garantido e como foi verificado
 
-- **O banco não tem coluna de endereço nem de coordenadas** (Logradouro, Número, CEP, Latitude, Longitude). Essas colunas não são mapeadas para o modelo nem gravadas ([ADR 0002](docs/decisions/0002-privacidade-sem-enderecos.md)). Verificado por teste do esquema (`PRAGMA table_info`).
+- **O banco não tem coluna de endereço nem de coordenadas** (Logradouro, Número, CEP, Latitude, Longitude e, nos arquivos de 2020 e 2024 que a têm, Bairro). Essas colunas não são mapeadas para o modelo nem gravadas ([ADR 0002](docs/decisions/0002-privacidade-sem-enderecos.md)). Verificado por teste do esquema (`PRAGMA table_info`).
 - **Testes na fixture fictícia:** os bytes do `.db` gerado a partir dela não contêm o texto de endereço, os CEPs nem as coordenadas da fixture.
 - **Amostra no arquivo real do 1º trimestre de 2025:** um teste (ignorado sem `SP156_XLSX`) monta uma amostra determinística de valores dessas cinco colunas e confere que nenhum aparece nos bytes do `.db` gerado. O teste detecta um valor plantado (verificado por mutação).
 - **Totais no arquivo real:** 742.904 linhas e a contagem por status (`Finalizada` 715.139, `Aberto` 23.504, `Cancelada` 3.948, `Em Andamento` 313) batem com o que está em [docs/DATA.md](docs/DATA.md), no `.db` gerado.

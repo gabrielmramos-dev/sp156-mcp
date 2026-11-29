@@ -169,6 +169,38 @@ public sealed class GravadorSqliteTests : IDisposable
             Assert.False(Contem(bytes, valor), "o .db contém um valor de endereço da fixture");
     }
 
+    [Fact]
+    public void Bairro_dos_arquivos_de_2020_e_2024_nao_chega_ao_banco()
+    {
+        // Cabeçalho de 16 colunas, com Bairro entre Logradouro e Número, como nos XLSX de 2020 e 2024 (DATA.md, M3-1).
+        const string bairro = "Jardim Ficticio Bairrozul";
+        var cabecalho = CabecalhoDoArquivo.ToList();
+        cabecalho.Insert(cabecalho.IndexOf("Número"), "Bairro");
+        var tabela = new System.Data.DataTable();
+        foreach (var c in cabecalho)
+            tabela.Columns.Add(c, c is "Data de Abertura" or "Data de Finalização" ? typeof(double) : typeof(string));
+        foreach (var assunto in new[] { "Assunto Controle Um", "Assunto Controle Dois" })
+        {
+            var linha = LinhaValida(("Assunto", assunto)).ToList();
+            linha.Insert(cabecalho.IndexOf("Bairro"), bairro);
+            tabela.Rows.Add(linha.ToArray());
+        }
+
+        using var xlsx = new MemoryStream();
+        using (var escritor = ExcelDataWriter.Create(xlsx, ExcelWorkbookType.ExcelXml))
+            escritor.Write(tabela.CreateDataReader(), Aba);
+        xlsx.Position = 0;
+
+        var gravadas = Gravar(LeitorSolicitacoes.Ler(xlsx));
+
+        using var db = File.OpenRead(Db);
+        var acertos = BuscadorDeBytes.Procurar(db, new[] { ("Bairro", bairro), ("Assunto", "Assunto Controle Um") });
+        Assert.Multiple(
+            () => Assert.Equal(2, gravadas),
+            () => Assert.Contains(("Assunto", "Assunto Controle Um"), acertos), // controle: a busca acha o que foi gravado
+            () => Assert.DoesNotContain(("Bairro", bairro), acertos));
+    }
+
     // --- 4. Destino existente e falha no meio --------------------------------------------------
 
     [Fact]
