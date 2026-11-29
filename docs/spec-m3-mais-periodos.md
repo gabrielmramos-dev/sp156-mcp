@@ -1,6 +1,6 @@
 # Spec M3: Mais períodos no banco
 
-> **Status: rascunho (tarefa M3-0), escrito em 2026-11-29.** Nada implementado. Decisões da §4 tomadas pelo autor em 2026-11-29: todas as propostas aprovadas, a 8 pela opção (a) e a 12 pela opção (b). Os números vêm da medição da M3-0, registrada em [`DATA.md`, "Outros arquivos medidos"](DATA.md).
+> **Status: rascunho (tarefa M3-0), escrito em 2026-11-29.** Nada implementado. Decisões da §4 tomadas pelo autor em 2026-11-29: 1 a 12 (a 8 pela opção a e a 12 pela opção b) e, depois da medição da M3-1, 13 a 16. Os números vêm da medição da M3-0, registrada em [`DATA.md`, "Outros arquivos medidos"](DATA.md).
 
 ## 1. Objetivo
 
@@ -53,14 +53,14 @@ Foram medidos 3 dos 27 trimestres de 2020 em diante: o 1º TRI 2020, o 1º TRI 2
 | 11 | Comparar tempo até finalizar entre períodos | Quando o recorte cobrir mais de um arquivo, `tempo_ate_finalizar` avisa que a censura difere entre os arquivos, com a parcela de não finalizados em cada um. |
 | 12 | Desempenho | **Medido na M3-1** (`DATA.md`): os 22 trimestres que ingerem somam 12.186.244 linhas e 2,3 GB; no banco combinado, a 1ª chamada levou **139,6 s** e as consultas seguintes de 6,8 a 15,1 s. Com 742.904 linhas, a 1ª chamada levava cerca de 4,5 s. **Medir antes** (opção b): uma medição bruta dos 27 trimestres com o `ingerir` atual, um `.db` por arquivo e um banco combinado de medição, antes de mexer no esquema (tarefa M3-1). Índices criados na ingestão mudariam o Marco 1; o servidor continua só lendo. |
 
-### Decisões novas, abertas pela M3-1 (aguardam o autor)
+### Decisões abertas pela M3-1 (tomadas pelo autor em 2026-11-29)
 
-| # | Pergunta | Proposta (a confirmar) |
+| # | Pergunta | Decisão |
 |---|---|---|
-| 13 | Desempenho: 139,6 s na 1ª chamada | Calcular na ingestão o que hoje o servidor calcula na 1ª chamada (catálogo, contagens, duplicatas) e gravar em tabelas auxiliares do `.db`; criar índices nas colunas de filtro. O servidor continua só lendo. Muda o esquema do Marco 1. Medir de novo depois. |
-| 14 | Nome da aba (`Solicitação`, `Slicitações`) | Aceitar a aba pela Chave do nome (sem acento e sem caixa) e por uma lista fechada de variantes vistas, registrando em `fontes` o nome real. Ou exigir o nome exato e deixar de fora os 3 trimestres. |
-| 15 | 4º TRI 2020 truncado e 2º TRI 2024 sem `Serviço` | Opções: (a) deixar os 2 fora e dizer isso em `limitacoes`; (b) medir os 2 CSV e, se tiverem o trimestre inteiro e a coluna, ler CSV para esses 2 arquivos; (c) ingerir o 2º TRI 2024 com `servico` nulo, o que muda o esquema (`servico` hoje é obrigatório). |
-| 16 | 4º TRI 2025 com 4 linhas sem `Tema` | Opções: (a) deixar o trimestre fora; (b) aceitar `tema` nulo nessas linhas, o que muda o esquema e o catálogo; (c) pular as linhas sem `Tema`, contadas em `fontes`. A (c) contraria o espírito do ADR 0003 (não perder linhas). |
+| 13 | Desempenho: 139,6 s na 1ª chamada | **Aprovado.** Calcular na ingestão o que hoje o servidor calcula na 1ª chamada (catálogo, contagens, duplicatas) e gravar em tabelas auxiliares do `.db`; criar índices nas colunas de filtro. O servidor continua só lendo. Muda o esquema do Marco 1. Medir de novo depois. |
+| 14 | Nome da aba (`Solicitação`, `Slicitações`) | **Lista fechada** de nomes aceitos: `Solicitações`, `Solicitação` e `Slicitações`; o nome real fica em `fontes`. A comparação pela Chave não resolve ("solicitacao" ≠ "solicitacoes"). Outro nome continua sendo erro. |
+| 15 | 4º TRI 2020 truncado e 2º TRI 2024 sem `Serviço` | **4º TRI 2020: incluir**, com aviso em `limitacoes` quando o recorte o alcança (o arquivo está no limite de linhas do XLSX e a abertura começa em 2020-10-22). **2º TRI 2024: fica de fora**, com aviso em `limitacoes` de que o período não está no banco. Ler o CSV fica para uma tarefa futura, fora deste marco. |
+| 16 | 4º TRI 2025 com 4 linhas sem `Tema` | **Pular a linha inválida**, contada em `fontes` e avisada em `limitacoes` (opção c). O esquema não muda. Registrado no [ADR 0009](decisions/0009-pular-linhas-invalidas-na-ingestao.md). |
 
 ## 5. Tarefas (proposta, cada uma com o teste que a prova)
 

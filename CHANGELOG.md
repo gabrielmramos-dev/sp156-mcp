@@ -6,6 +6,7 @@ As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release
 ## [Não lançado]
 
 ### Alterado
+- Spec M3: decisões 13 a 16 tomadas (catálogo e medidas calculados na ingestão, com índices; lista fechada de nomes de aba; 4º TRI 2020 incluído com aviso e 2º TRI 2024 fora; linhas inválidas puladas com contagem). ADR 0009 (pular linhas inválidas na ingestão).
 - `limitacoes` (texto de duplicatas): "repetem outra linha idêntica" no lugar de "são idênticas a outra linha", com o número de combinações distintas (spec M2, decisão 27). A frase antiga, lida ao pé da letra, descreveria 65,37% das linhas, não 56,47%. README, `docs/DATA.md` e ADR 0003 corrigidos do mesmo jeito; o número não muda.
 - Documentação (M3-0, medição para o Marco 3): `docs/DATA.md` ganha o dicionário "2020 em diante" e a seção "Outros arquivos medidos" (1º TRI 2020, 1º TRI 2025 e 3º TRI 2026: tamanho, SHA-256, colunas, totais, status e quebras entre períodos, como a coluna `Bairro` em 2020, distritos numéricos em 2026, prefeituras renomeadas e linhas de teste). O 1º TRI 2025 do portal é idêntico ao arquivo já medido.
 - README: capa, demonstração em vídeo (`docs/assets/`), badges e navegação no topo. A capa e a demonstração citam números do 1º TRI 2025 e precisarão ser regeneradas quando o banco tiver mais trimestres.
