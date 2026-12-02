@@ -59,6 +59,31 @@ public class LeitorSolicitacoesTests
         Assert.Throws<InvalidDataException>(() => LeitorSolicitacoes.Ler(xlsx));
     }
 
+    // Spec M3, decisão 14: nomes vistos nos arquivos de 2020 em diante (DATA.md, M3-1).
+    [Theory]
+    [InlineData("Solicitação")]
+    [InlineData("Slicitações")]
+    public void Variantes_do_nome_da_aba_vistas_no_portal_sao_aceitas(string aba)
+    {
+        using var xlsx = Xlsx(aba, CabecalhoCompleto);
+
+        var erro = Record.Exception(() => LeitorSolicitacoes.Ler(xlsx));
+
+        Assert.Null(erro);
+    }
+
+    [Fact]
+    public void Aba_fora_da_lista_e_recusada_citando_os_nomes_aceitos()
+    {
+        using var xlsx = Xlsx("Solicitacoes", CabecalhoCompleto);
+
+        var ex = Assert.Throws<InvalidDataException>(() => LeitorSolicitacoes.Ler(xlsx));
+
+        Assert.Equal(
+            "Aba de solicitações não encontrada. Nomes aceitos: 'Solicitações', 'Solicitação', 'Slicitações'.",
+            ex.Message);
+    }
+
     [Fact]
     public void Nome_da_aba_diferencia_maiusculas_de_minusculas()
     {

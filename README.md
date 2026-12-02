@@ -54,7 +54,7 @@ Dados reais **nunca** entram no git (`.gitignore`). A única planilha versionada
 
 ## Ingerir um arquivo
 
-Lê a aba `Solicitações` de um XLSX do SP156 e grava os pedidos em um banco SQLite:
+Lê a aba `Solicitações` (ou as variantes `Solicitação` e `Slicitações`, vistas em arquivos do portal) de um XLSX do SP156 e grava os pedidos em um banco SQLite:
 
 ```bash
 dotnet run --project src/Sp156.Cli -- ingerir <arquivo.xlsx> <saida.db>

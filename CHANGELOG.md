@@ -6,6 +6,8 @@ As versões 0.1.0 e 0.2.0 existem como tags no GitHub; nenhum pacote nem release
 ## [Não lançado]
 
 ### Alterado
+- Medição dos CSV do 2º TRI 2024 e do 1º TRI 2021 (`docs/DATA.md`): o do 2º TRI 2024 tem o trimestre inteiro e a coluna `Serviço`; o do 1º TRI 2021 tem o mesmo desalinhamento do XLSX. Spec M3: decisão 15 revista (o 2º TRI 2024 entra pelo CSV) e decisão 17 (do 1º TRI 2021, só janeiro); tarefas renumeradas, com o leitor de CSV como M3-4.
+- Ingestão (M3-3a): a aba de solicitações é aceita por uma lista fechada de nomes, `Solicitações`, `Solicitação` e `Slicitações` (spec M3, decisão 14); outro nome dá erro que lista os aceitos. Com isso, o 3º TRI 2020 (356.524 linhas) e o 4º TRI 2021 (465.045) passam a ingerir. O 1º TRI 2021 continua falhando: 740.288 das suas 1.015.713 linhas têm colunas desalinhadas (registrado em `docs/DATA.md`).
 - Capa, GIF e vídeo da demonstração em inglês (`docs/assets/*-en.*`), usados no `README.en.md`. Mesmos números; dados e mensagens do servidor em português, com tradução curta ao lado.
 - `README.en.md`: tradução do README para o inglês, com link de idioma nos dois arquivos. Dados, nomes de ferramenta e mensagens do servidor continuam em português; se as versões divergirem, vale a em português.
 - Demonstração em vídeo e GIF do README regenerados: a cena de ressalvas passa a usar o texto novo de duplicatas e diz que é um resumo, em texto próprio, das ressalvas e regras do servidor.

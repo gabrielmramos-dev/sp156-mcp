@@ -59,8 +59,9 @@ Foram medidos 3 dos 27 trimestres de 2020 em diante: o 1º TRI 2020, o 1º TRI 2
 |---|---|---|
 | 13 | Desempenho: 139,6 s na 1ª chamada | **Aprovado.** Calcular na ingestão o que hoje o servidor calcula na 1ª chamada (catálogo, contagens, duplicatas) e gravar em tabelas auxiliares do `.db`; criar índices nas colunas de filtro. O servidor continua só lendo. Muda o esquema do Marco 1. Medir de novo depois. |
 | 14 | Nome da aba (`Solicitação`, `Slicitações`) | **Lista fechada** de nomes aceitos: `Solicitações`, `Solicitação` e `Slicitações`; o nome real fica em `fontes`. A comparação pela Chave não resolve ("solicitacao" ≠ "solicitacoes"). Outro nome continua sendo erro. |
-| 15 | 4º TRI 2020 truncado e 2º TRI 2024 sem `Serviço` | **4º TRI 2020: incluir**, com aviso em `limitacoes` quando o recorte o alcança (o arquivo está no limite de linhas do XLSX e a abertura começa em 2020-10-22). **2º TRI 2024: fica de fora**, com aviso em `limitacoes` de que o período não está no banco. Ler o CSV fica para uma tarefa futura, fora deste marco. |
+| 15 | 4º TRI 2020 truncado e 2º TRI 2024 sem `Serviço` | **4º TRI 2020: incluir**, com aviso em `limitacoes` quando o recorte o alcança (o arquivo está no limite de linhas do XLSX e a abertura começa em 2020-10-22). **2º TRI 2024: ler o CSV** do trimestre, que tem o período inteiro e a coluna `Serviço` (medido em 2026-12-02, `DATA.md`). Revisto pelo autor em 2026-12-02; antes, o 2º TRI 2024 ficava de fora. O leitor de CSV é uma tarefa própria (M3-4), sem pacote novo: Windows-1252, separador declarado, registros inteiros entre aspas reprocessados, `-` como data ausente. |
 | 16 | 4º TRI 2025 com 4 linhas sem `Tema` | **Pular a linha inválida**, contada em `fontes` e avisada em `limitacoes` (opção c). O esquema não muda. Registrado no [ADR 0009](decisions/0009-pular-linhas-invalidas-na-ingestao.md). |
+| 17 | 1º TRI 2021 com colunas desalinhadas na origem (XLSX e CSV) | **Incluir só o trecho inicial alinhado** (275.425 registros, todos de janeiro de 2021), com aviso em `limitacoes` de que fevereiro e março estão desalinhados na fonte e ficaram de fora. Decidido pelo autor em 2026-12-02. A regra é uma exceção explícita para esse arquivo (identificado pelo SHA-256, com a linha de corte), registrada em `fontes`; não é uma regra geral de corte, que esconderia defeitos de outros arquivos. |
 
 ## 5. Tarefas (proposta, cada uma com o teste que a prova)
 
@@ -69,10 +70,11 @@ Foram medidos 3 dos 27 trimestres de 2020 em diante: o 1º TRI 2020, o 1º TRI 2
 | M3-1 | Medição bruta dos 27 trimestres (decisão 12): cabeçalhos, totais, status, tempo de ingestão, tamanho dos `.db` e, num banco combinado, tempo da 1ª chamada | Saída real registrada em `DATA.md`; nada estimado |
 | M3-2 | `Bairro` no ADR 0002 e teste de privacidade com uma fixture de 16 colunas | O teste de bytes do `.db` não acha o valor de `Bairro` |
 | M3-3 | Tabela `fontes`, `id_fonte` e ingestão de vários arquivos | Teste com 2 fixtures: total igual à soma, `fontes` correta, recusa de sobreposição e de SHA repetido |
-| M3-4 | `n_outros_status` em `tempo_ate_finalizar` | Fixture com `Em Aprovação`: a soma das categorias bate com o total |
-| M3-5 | `limitacoes` com várias fontes e contagem de linhas de teste (decisões 6, 7, 8, 10 e 11) | Testes de texto com 2 fontes e com 1 fonte (hoje) |
-| M3-6 | Teste opt-in com os 27 trimestres pelo `ingerir` novo e decisão sobre índices com os números da M3-1 | Saída real registrada em `DATA.md` |
-| M3-7 | README, demonstração (regenerar capa e vídeo), CHANGELOG e tag | Como na M2-7 |
+| M3-4 | Leitor de CSV para o 2º TRI 2024 (decisão 15) e exceção do 1º TRI 2021, só janeiro (decisão 17) | Testes com CSV em memória: aspas, `-`, Windows-1252; ingestão do 1º TRI 2021 para na linha de corte e `fontes` registra o corte |
+| M3-5 | `n_outros_status` em `tempo_ate_finalizar` | Fixture com `Em Aprovação`: a soma das categorias bate com o total |
+| M3-6 | `limitacoes` com várias fontes e contagem de linhas de teste (decisões 6, 7, 8, 10 e 11) | Testes de texto com 2 fontes e com 1 fonte (hoje) |
+| M3-7 | Pré-cálculo do catálogo e das medidas na ingestão, com índices (decisão 13), e teste opt-in com os 27 trimestres pelo `ingerir` novo, medindo de novo a 1ª chamada | Saída real registrada em `DATA.md` |
+| M3-8 | README, demonstração (regenerar capa e vídeo), CHANGELOG e tag | Como na M2-7 |
 
 ## 6. Verificações pendentes
 

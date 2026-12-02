@@ -5,7 +5,8 @@ namespace Sp156.Ingest;
 
 public static class LeitorSolicitacoes
 {
-    private const string Aba = "Solicitações";
+    // Spec M3, decisão 14: lista fechada com o nome oficial e as variantes vistas no portal (DATA.md, M3-1).
+    internal static IReadOnlyList<string> AbasAceitas { get; } = new[] { "Solicitações", "Solicitação", "Slicitações" };
 
     /// <summary>
     /// Aba e cabeçalho são validados na chamada. Os pedidos são lidos ao enumerar, uma vez só, e os
@@ -43,15 +44,17 @@ public static class LeitorSolicitacoes
         }
     }
 
-    // Mesma regra dos cabeçalhos: comparação exata, com os dois lados em NFC.
+    // Mesma regra dos cabeçalhos: comparação exata, com os dois lados em NFC. Vale a primeira aba
+    // da pasta de trabalho cujo nome está na lista.
     private static void AbrirAba(ExcelDataReader leitor)
     {
-        var alvo = Aba.Normalize(NormalizationForm.FormC);
+        var alvos = AbasAceitas.Select(a => a.Normalize(NormalizationForm.FormC)).ToList();
         var nome = leitor.WorksheetNames
-            .FirstOrDefault(n => string.Equals(n.Normalize(NormalizationForm.FormC), alvo, StringComparison.Ordinal));
+            .FirstOrDefault(n => alvos.Contains(n.Normalize(NormalizationForm.FormC), StringComparer.Ordinal));
 
         if (nome is null || !leitor.TryOpenWorksheet(nome))
-            throw MarcaDeErro.Marcar(new InvalidDataException($"Aba '{Aba}' não encontrada."));
+            throw MarcaDeErro.Marcar(new InvalidDataException(
+                $"Aba de solicitações não encontrada. Nomes aceitos: {string.Join(", ", AbasAceitas.Select(a => $"'{a}'"))}."));
     }
 
     private static IEnumerable<LinhaBruta> LinhasBrutas(ExcelDataReader leitor, MapaColunas mapa)

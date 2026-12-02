@@ -56,7 +56,7 @@ Real data **never** goes into git (`.gitignore`). The only spreadsheet in the re
 
 ## Ingesting a file
 
-Reads the `Solicitações` ("Requests") sheet of an SP156 XLSX file and writes the requests to a SQLite database:
+Reads the `Solicitações` ("Requests") sheet, or the variants `Solicitação` and `Slicitações` seen in portal files, of an SP156 XLSX file and writes the requests to a SQLite database:
 
 ```bash
 dotnet run --project src/Sp156.Cli -- ingerir <file.xlsx> <output.db>

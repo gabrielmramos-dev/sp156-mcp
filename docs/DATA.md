@@ -122,6 +122,7 @@ Os 27 XLSX de 2020 ao 3º TRI 2026, baixados do portal em 2026-11-29 (1,1 GB; o 
 **Resultado:** 22 arquivos ingeridos, com 12.186.244 linhas; 5 falharam no `ingerir` atual. Os 22 `.db` somam 2.330.865.664 bytes, e a ingestão dos 27 levou 200,8 s no total.
 
 - **Nome da aba varia:** `Solicitação` (3º TRI 2020 e 1º TRI 2021) e `Slicitações` (4º TRI 2021), em vez de `Solicitações`.
+- **1º TRI 2021 tem colunas desalinhadas** (medido em 2026-12-02, depois de a M3-3a aceitar a aba `Solicitação`): das 1.015.713 linhas de dado, 740.288 (a partir da linha 275.427 da planilha) trazem texto em `Data de Abertura` e `Data de Finalização`, e esse texto são valores de outras colunas, como nomes de órgão. O `ingerir` para na linha 275.427 com "a coluna 'Data de Abertura' não tem uma data válida". Não se investigou o deslocamento além disso; o CSV do trimestre não foi aberto.
 - **2º TRI 2024 não tem a coluna `Serviço`** no XLSX (15 colunas, com `Bairro`). O CSV do mesmo trimestre não foi aberto.
 - **4º TRI 2020 está truncado no limite do XLSX:** 1.048.575 linhas de dado (1.048.576 com o cabeçalho), e a abertura começa em 2020-10-22, não em 2020-10-01. O CSV do mesmo trimestre tem 225.793.718 bytes, o maior entre os CSV de 2020 em diante listados no portal; pode ter o trimestre inteiro, mas **não** foi aberto.
 - **4º TRI 2025 tem 4 linhas sem `Tema`** (a primeira na linha 85.021 da planilha), que o `ingerir` recusa como coluna obrigatória vazia.
@@ -142,6 +143,24 @@ Os 27 XLSX de 2020 ao 3º TRI 2026, baixados do portal em 2026-11-29 (1,1 GB; o 
 | `contar_pedidos` com tema desconhecido (erro do catálogo) | 39 ms |
 
 O banco tinha acabado de ser escrito, então provavelmente estava no cache de disco do sistema; com o cache frio, os tempos podem ser maiores (não medido).
+
+## CSV do 2º TRI 2024 e do 1º TRI 2021 (medidos em 2026-12-02)
+
+Baixados do portal em 2026-12-02 para ver se o CSV supre o defeito do XLSX do mesmo trimestre. Medidos com o módulo `csv` do Python, sem gravar banco e sem mostrar conteúdo de célula além de datas, status e meios.
+
+| | 2º TRI 2024 | 1º TRI 2021 |
+|---|---|---|
+| Arquivo | `arquivo-final-2-trim.-2024.csv` | `arquivo-final-1-trim.-2021.csv` |
+| Tamanho (bytes) | 114.486.772 (o portal declara 85.054.933) | 191.260.260 |
+| SHA-256 | `907f2186739208af52b413681163fd6cdce6302212511df5ac4937e8ad73393e` | `73b0f28cf7c2e9bf7304bfd585526f3d9c0825a743766677429f827a901689af` |
+| Codificação e separador | Windows-1252, vírgula, CRLF | Windows-1252, ponto e vírgula, CRLF |
+| Colunas | 16, **com `Serviço`** e com `Bairro` | 15 |
+| Registros | 511.780 | 1.015.713 |
+| Abertura | 2024-04-01 a 2024-06-30, todas as datas válidas (`dd/MM/yyyy`) | só 275.425 registros têm data válida, todos de 2021-01-01 a 2021-01-31 |
+| Status | Finalizada 493.020, Aberto 15.494, Cancelada 2.892, Em Andamento 374 | nos alinhados: Finalizada 273.101, Aberto 1.526, Cancelada 794, Em Andamento 4 |
+
+- **2º TRI 2024: o CSV tem o trimestre inteiro e a coluna `Serviço`** (nenhum serviço vazio). Mas 135.574 registros (26%) vêm inteiros entre aspas, como um campo só, com aspas internas; um segundo parse desse campo devolve as 16 colunas. A `Data de Finalização` ausente vem como `-`. O XLSX do mesmo trimestre declara `A1:O511780`, ou seja, 511.779 linhas de dado, uma a menos que os 511.780 registros do CSV; a diferença não foi investigada.
+- **1º TRI 2021: o CSV tem o mesmo desalinhamento do XLSX.** Os 275.425 primeiros registros estão alinhados (datas, status e meios válidos, todos de janeiro de 2021); a partir do registro da linha 275.427 do arquivo, nenhum está alinhado: a data de abertura traz o serviço, a de finalização traz o órgão, o status traz uma data, e o tema fica vazio em 740.288 registros. O defeito está na origem dos dados, não no formato XLSX.
 
 ## Verificado e ainda não verificado
 
